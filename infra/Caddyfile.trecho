@@ -21,7 +21,7 @@ financas.sispersonal.training {
 
 	# Login do Firebase pelo próprio domínio (evita o bloqueio de cookies de terceiros no PWA instalado).
 	handle /__/* {
-		reverse_proxy https://SEU-PROJETO.firebaseapp.com
+		reverse_proxy https://sisfinancas-4439.firebaseapp.com
 	}
 
 	# PWA
