@@ -90,7 +90,7 @@ export function sugerirPadrao(descricao: string): string {
     .join(' ')
 }
 
-/** Despesas fixas e categorias da planilha original, para começar sem digitar tudo. Valores em centavos. */
+/** Despesas fixas da planilha original, para começar sem digitar tudo. Valores em centavos. */
 export const MODELO_FIXAS: { nome: string; valor: number }[] = [
   ['Ajuda Roseli', 500], ['Caixa Ribeirinhos', 100], ['Condomínio', 1109], ['Profª Eduarda (8 aulas)', 1500],
   ['Adventista Belém (Plano de Saúde)', 1221], ['ASSINTRA (seguro vida)', 993], ['Energia', 775], ['VIVO (telefone e tv)', 683],
@@ -99,7 +99,8 @@ export const MODELO_FIXAS: { nome: string; valor: number }[] = [
   ['Cuidadora - Vovó', 1600], ['Aluguel da Vovó', 1000], ['13º Maria', 2200],
 ].map(([nome, reais]) => ({ nome: nome as string, valor: (reais as number) * 100 }))
 
-export const MODELO_CATEGORIAS = ['Açaí', 'Supermercado', 'Remédio', 'iFood', 'Compras', 'Cuidadora', 'Seguros Mapfre']
+/** Categorias de despesa variável sugeridas (amplas de propósito: o detalhe fica por conta das regras, ex.: "ifood" → Alimentação). */
+export const MODELO_CATEGORIAS = ['Lazer', 'Alimentação', 'Moradia', 'Saúde', 'Diversos']
 
 export type Semana = { rotulo: string; fixas: number; variaveis: number }
 

@@ -58,7 +58,7 @@ export function criarServidorMcp(repo: Repositorio) {
 
   servidor.registerTool(
     'criar_categoria',
-    { description: 'Cria uma categoria de despesa variável (ex.: "Açaí").', inputSchema: { nome: z.string().min(1).max(40) } },
+    { description: 'Cria uma categoria de despesa variável (ex.: "Lazer").', inputSchema: { nome: z.string().min(1).max(40) } },
     async ({ nome }) => {
       const existente = (await repo.categorias()).find((c) => normalizar(c.nome) === normalizar(nome))
       return texto(existente ?? (await repo.criarCategoria(nome.trim())))

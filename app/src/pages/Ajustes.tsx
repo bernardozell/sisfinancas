@@ -37,7 +37,7 @@ export function Ajustes() {
       <h2 className="secao">Categorias (despesas variáveis)</h2>
       {categorias.length === 0 && (
         <button className="botao-secundario" onClick={() => criarVarios(uid, 'categorias', MODELO_CATEGORIAS.map((nome) => ({ nome })))}>
-          Carregar as da planilha
+          Carregar as sugeridas (Lazer, Alimentação, Moradia, Saúde, Diversos)
         </button>
       )}
       <ul className="cartoes">

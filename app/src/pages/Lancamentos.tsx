@@ -108,6 +108,7 @@ function EscolhaDestino({
   return (
     <>
       <h3 className="rotulo">Despesa variável</h3>
+      {categorias.length === 0 && <p className="texto-secundario">Nenhuma categoria ainda: crie uma abaixo ou carregue as sugeridas em Ajustes.</p>}
       <div className="chips">
         {categorias.map((c) => (
           <button key={c.id} className={valor === `c:${c.id}` ? 'chip ativo' : 'chip'} onClick={() => aoMudar(`c:${c.id}`)}>
