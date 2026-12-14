@@ -1,0 +1,52 @@
+# Visão geral
+
+## Objetivo
+
+Trocar a planilha de despesas por um app que faça o trabalho repetitivo: **trazer os lançamentos do extrato** e deixar para a pessoa só a classificação. A planilha original tinha: lista de **despesas fixas mensais** (condomínio, energia, planos de saúde, salários…), um total de **despesa fixa**, um total de **despesa variável** (açaí, supermercado, remédio, iFood, compras, cuidadora, seguros) e a **despesa total do mês**.
+
+## Perfis
+
+Dois perfis no mesmo app: **Minhas** (`eu`) e **Mãe** (`mae`). Cada fixa, categoria-de-gasto e lançamento pertence a um perfil; as telas têm um seletor "Minhas | Mãe | Todas" que vale para o app inteiro. As **categorias** (variáveis) e as **regras** são compartilhadas. Hoje só o desenvolvedor tem login; dar acesso à mãe é incluir o e-mail dela nas regras (ver `docs/proximos-passos.md`).
+
+## Conceitos
+
+- **Lançamento:** uma linha do extrato (ou digitada). Valor em centavos, negativo = saída. Entrada (positivo) não é despesa e nunca fica "pendente".
+- **Despesa fixa:** conta mensal cadastrada (nome, valor previsto, perfil). Entra no total do mês pelo valor **previsto**; fica "paga" quando há lançamentos classificados nela que cobrem o valor.
+- **Categoria:** grupo de despesa variável. Só soma no variável o que estiver classificado; o resto aparece como "sem classificar".
+- **Regra:** trecho de descrição (normalizado: sem acento, minúsculo, sem pontuação) → categoria ou fixa. Vale por palavras inteiras no início do trecho; a de trecho mais longo vence.
+- **Total do mês** = fixas previstas + variáveis classificadas (igual à planilha).
+
+## Fluxo
+
+1. **Importar:** o extrato (OFX ou CSV: extrato do Nubank, fatura do Nubank, genérico com Data/Descrição/Valor ou Débito/Crédito) chega pelo app (aba Importar) ou pelo MCP.
+2. A API descarta o que já foi importado (id estável: id do banco, ou data+valor+descrição+ordem), aplica as regras e grava.
+3. **Classificar** o que sobrou (aba Lançamentos → "Para classificar"; ou pelo Claude). Marcando "Lembrar", cria a regra e já aplica aos pendentes parecidos.
+4. **Resumo** do mês.
+
+## MCP (Claude)
+
+Servidor HTTP em `https://financas.sispersonal.training/mcp`, chave no cabeçalho `Authorization: Bearer`. Ferramentas: `importar_extrato`, `listar_nao_classificados`, `listar_categorias_e_fixas`, `criar_categoria`, `classificar_lancamento`, `resumo_mes`. Os valores saem em reais.
+
+## Status (v1)
+
+| Módulo | Escrito | No ar |
+|---|---|---|
+| Resumo do mês | ✅ | ⏳ |
+| Lançamentos e classificação | ✅ | ⏳ |
+| Despesas fixas | ✅ | ⏳ |
+| Importar extrato (OFX/CSV) | ✅ | ⏳ |
+| Categorias e regras (Ajustes) | ✅ | ⏳ |
+| MCP | ✅ | ⏳ |
+
+"No ar" depende de criar o projeto Firebase e publicar na VPS: [colocar no ar](../infra/01-colocar-no-ar.md).
+
+## Fora da v1
+
+Importar PDF de extrato · Open Finance (Pluggy; ver `docs/proximos-passos.md`) · cartão de crédito como fonte própria (hoje a fatura entra como CSV comum, e o pagamento da fatura no extrato deve ir para a fixa "Cartão de crédito" para não contar duas vezes) · login da mãe · gráficos.
+
+## Critérios de aceite da importação
+
+- Reimportar o mesmo arquivo não cria nenhum lançamento novo.
+- Importar um período que se sobrepõe a outro só cria o que é novo.
+- Lançamento reconhecido por regra entra classificado; o resto, pendente.
+- Arquivo ilegível ou PDF devolve erro em português, sem gravar nada.

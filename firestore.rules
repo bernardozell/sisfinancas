@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Lista de acesso: única fonte da verdade sobre quem usa o app.
+    // Incluir alguém = adicionar o e-mail aqui, publicar (firebase deploy --only firestore:rules)
+    // e acrescentar em EMAILS_AUTORIZADOS no .env da VPS (a API confere a mesma lista).
+    function autorizado() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['bernardozell2@gmail.com'];
+    }
+
+    // Cada pessoa só acessa o próprio espaço (perfis "Minhas" e "Mãe" ficam dentro dele).
+    // A API da VPS e o MCP gravam aqui com a conta de serviço, que ignora estas regras.
+    match /usuarios/{uid}/{document=**} {
+      allow read, write: if autorizado() && request.auth.uid == uid;
+    }
+  }
+}

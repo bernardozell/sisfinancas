@@ -1,0 +1,16 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Config local do Claude Code
+.claude/settings.local.json
+
+# Dependências
+node_modules/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import type { Lancamento, Regra } from './dominio.ts'
+import { importarExtrato } from './importacao.ts'
+import type { Repositorio } from './repositorio.ts'
+
+function repoEmMemoria(regras: Regra[]) {
+  const guardados = new Map<string, Lancamento>()
+  const repo = {
+    regras: async () => regras,
+    existentes: async (ids: string[]) => new Set(ids.filter((id) => guardados.has(id))),
+    gravar: async (ls: Lancamento[]) => ls.forEach((l) => guardados.set(l.id, l)),
+  } as unknown as Repositorio
+  return { repo, guardados }
+}
+
+const CSV = 'Data,Valor,Identificador,Descrição\n05/03/2026,-42.50,a,IFOOD *PEDIDO\n06/03/2026,-10.00,b,Loja qualquer\n'
+
+test('importa, classifica por regra e ignora o que já foi importado', async () => {
+  const { repo, guardados } = repoEmMemoria([{ id: 'r', padrao: 'ifood', categoriaId: 'cat-ifood', fixaId: null, perfil: null }])
+  const bytes = new TextEncoder().encode(CSV)
+
+  const primeira = await importarExtrato(repo, 'eu', bytes)
+  assert.deepEqual(
+    { novos: primeira.novos, classificados: primeira.classificados, naoClassificados: primeira.naoClassificados },
+    { novos: 2, classificados: 1, naoClassificados: 1 },
+  )
+  assert.deepEqual(primeira.periodo, { de: '2026-03-05', ate: '2026-03-06' })
+  assert.equal([...guardados.values()].find((l) => l.descricao.startsWith('IFOOD'))?.categoriaId, 'cat-ifood')
+
+  const segunda = await importarExtrato(repo, 'eu', bytes)
+  assert.equal(segunda.novos, 0)
+  assert.equal(segunda.duplicados, 2)
+  assert.equal(guardados.size, 2)
+})

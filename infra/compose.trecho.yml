@@ -1,0 +1,17 @@
+# Acréscimos ao /opt/sispersonal/compose.yml da VPS (mesmo Docker Compose do sispersonal).
+
+services:
+  caddy:
+    volumes:
+      # ...volumes que já existem, mais:
+      - ./financas/site:/srv/financas:ro # build do PWA do Finanças
+
+  financas-api:
+    build: ./financas/api
+    restart: unless-stopped
+    # Sem "ports": só o Caddy alcança a API, pela rede interna do Docker.
+    env_file: ./financas/.env # FIREBASE_PROJECT_ID, EMAILS_AUTORIZADOS, MCP_TOKEN, MCP_UID (fora do git)
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /credenciais/firebase-admin.json
+    volumes:
+      - ./financas/firebase-admin.json:/credenciais/firebase-admin.json:ro # chave da conta de serviço (fora do git)
