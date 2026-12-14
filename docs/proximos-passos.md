@@ -1,6 +1,6 @@
 # Próximos passos
 
-**Estado (2026-12-14):** v1 escrita (app, API, MCP, infra, CI, docs) com o layout do Figma em tons de cinza; testes e build passando localmente. **Nada no ar ainda** — falta o roteiro de [colocar no ar](infra/01-colocar-no-ar.md) (projeto Firebase, DNS, VPS, segredos do GitHub).
+**Estado (2026-12-14):** v1 escrita (app, API, MCP, infra, CI, docs) com o layout do Figma em roxo escuro; testes e build passando localmente. **Nada no ar ainda** — falta o roteiro de [colocar no ar](infra/01-colocar-no-ar.md) (projeto Firebase, DNS, VPS, segredos do GitHub).
 
 ## Pendências
 

@@ -1,23 +1,23 @@
-/* ===== TEMA (tons de cinza) =====
+/* ===== TEMA (roxo escuro) =====
    Para trocar a cor do app (roxo, verde…), edite SÓ este bloco: o resto do CSS usa estas variáveis. */
 :root {
-  --cor-marca: #4b5157; /* faixa do topo, cartão-resumo, barra de status do iPhone */
-  --cor-marca-escura: #2b3035; /* preenchimento do progresso, azulejos escuros */
+  --cor-marca: #3a1c71; /* faixa do topo, cartão-resumo, barra de status do iPhone */
+  --cor-marca-escura: #24104a; /* preenchimento do progresso, azulejos escuros */
   --cor-sobre-marca: #ffffff;
-  --cor-primaria: #2b3035; /* botões e aba ativa: texto branco com contraste 13 */
-  --cor-primaria-ativa: #14171a;
+  --cor-primaria: #2e1560; /* botões e aba ativa: texto branco com contraste 14 */
+  --cor-primaria-ativa: #1d0c42;
   --cor-sobre-primaria: #ffffff;
-  --cor-fundo: #f3f4f5; /* a "folha" onde ficam as listas */
-  --cor-superficie: #e6e8ea; /* campos, seletores, cartão do gráfico */
-  --cor-superficie-forte: #d9dcdf; /* barra de abas */
-  --cor-borda: #cfd3d7;
-  --cor-texto: #1b1f23;
-  --cor-texto-secundario: #5b636a;
+  --cor-fundo: #f6f3fb; /* a "folha" onde ficam as listas */
+  --cor-superficie: #ebe5f5; /* campos, seletores, cartão do gráfico */
+  --cor-superficie-forte: #ddd3ee; /* barra de abas */
+  --cor-borda: #d3c8e6;
+  --cor-texto: #1c1230;
+  --cor-texto-secundario: #5e5470;
   --cor-erro: #b3261e; /* só erros e ações destrutivas */
-  --azulejo-claro: #d0d4d8;
-  --azulejo-medio: #8e959c;
-  --grafico-1: #2b3035; /* série 1 (validada: contraste e separação, ver docs/app/design.md) */
-  --grafico-2: #7d858c; /* série 2 */
+  --azulejo-claro: #d6cbea;
+  --azulejo-medio: #7b5fb0;
+  --grafico-1: #2e1560; /* série 1 (validadas: contraste e separação, ver docs/app/design.md) */
+  --grafico-2: #8a68c4; /* série 2 */
   --raio: 16px;
   --raio-folha: 44px;
   --altura-abas: 76px;
@@ -757,7 +757,7 @@ button:disabled {
   border: 1px solid var(--cor-borda);
   border-radius: 18px;
   background: var(--cor-fundo);
-  box-shadow: 0 1px 4px rgb(18 38 31 / 0.05);
+  box-shadow: 0 1px 4px rgb(28 18 48 / 0.05);
   text-align: left;
 }
 
@@ -866,7 +866,7 @@ button:disabled {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(18 38 31 / 0.45);
+  background: rgb(28 18 48 / 0.5);
 }
 
 .folha {
@@ -916,7 +916,7 @@ button:disabled {
   align-items: center;
   min-height: 100dvh;
   padding: calc(24px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, var(--cor-marca) 0%, #6b7178 55%, #dcdfe2 85%, var(--cor-fundo) 100%);
+  background: linear-gradient(180deg, var(--cor-marca) 0%, #6b46b0 55%, #e3daf3 85%, var(--cor-fundo) 100%);
   text-align: center;
 }
 
@@ -934,7 +934,7 @@ button:disabled {
   margin-bottom: 16px;
   border: 4px solid rgb(255 255 255 / 0.9);
   border-radius: 32px;
-  box-shadow: 0 12px 32px rgb(20 23 26 / 0.3);
+  box-shadow: 0 12px 32px rgb(28 18 48 / 0.35);
 }
 
 .login-marca h1 {
@@ -968,7 +968,7 @@ button:disabled {
   border-radius: 999px;
   background: var(--cor-fundo);
   font-weight: 500;
-  box-shadow: 0 4px 12px rgb(18 38 31 / 0.08);
+  box-shadow: 0 4px 12px rgb(28 18 48 / 0.08);
 }
 
 .botao-google-icone {
@@ -997,7 +997,7 @@ button:disabled {
   background: var(--cor-texto);
   color: var(--cor-sobre-primaria);
   font-size: 0.9rem;
-  box-shadow: 0 8px 24px rgb(18 38 31 / 0.25);
+  box-shadow: 0 8px 24px rgb(28 18 48 / 0.3);
 }
 
 .aviso-atualizacao button {

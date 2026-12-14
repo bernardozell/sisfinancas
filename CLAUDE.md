@@ -1,6 +1,6 @@
 # CLAUDE.md — sisfinancas
 
-PWA para controlar as finanças da família (as do desenvolvedor e as da mãe), no lugar de uma planilha. Os lançamentos entram por **importação do extrato** (OFX/CSV) — pelo app ou pelo **MCP**, que o Claude usa — e depois são classificados em despesa fixa ou categoria variável. Comece por [docs/specs/00-visao-geral.md](docs/specs/00-visao-geral.md), [docs/app/estrutura.md](docs/app/estrutura.md) e [docs/app/design.md](docs/app/design.md) (tema cinza; cores num bloco só).
+PWA para controlar as finanças da família (as do desenvolvedor e as da mãe), no lugar de uma planilha. Os lançamentos entram por **importação do extrato** (OFX/CSV) — pelo app ou pelo **MCP**, que o Claude usa — e depois são classificados em despesa fixa ou categoria variável. Comece por [docs/specs/00-visao-geral.md](docs/specs/00-visao-geral.md), [docs/app/estrutura.md](docs/app/estrutura.md) e [docs/app/design.md](docs/app/design.md) (tema roxo; cores num bloco só).
 
 **Retomando o trabalho?** [docs/proximos-passos.md](docs/proximos-passos.md) diz onde paramos e o que falta. Atualize-o ao encerrar cada sessão.
 
