@@ -1,6 +1,6 @@
 # CLAUDE.md — sisfinancas
 
-PWA para controlar as finanças da família (as do desenvolvedor e as da mãe), no lugar de uma planilha. Os lançamentos entram por **importação do extrato** (OFX/CSV) — pelo app ou pelo **MCP**, que o Claude usa — e depois são classificados em despesa fixa ou categoria variável. Comece por [docs/specs/00-visao-geral.md](docs/specs/00-visao-geral.md) e [docs/app/estrutura.md](docs/app/estrutura.md).
+PWA para controlar as finanças da família (as do desenvolvedor e as da mãe), no lugar de uma planilha. Os lançamentos entram por **importação do extrato** (OFX/CSV) — pelo app ou pelo **MCP**, que o Claude usa — e depois são classificados em despesa fixa ou categoria variável. Comece por [docs/specs/00-visao-geral.md](docs/specs/00-visao-geral.md), [docs/app/estrutura.md](docs/app/estrutura.md) e [docs/app/design.md](docs/app/design.md) (tema cinza; cores num bloco só).
 
 **Retomando o trabalho?** [docs/proximos-passos.md](docs/proximos-passos.md) diz onde paramos e o que falta. Atualize-o ao encerrar cada sessão.
 
@@ -43,7 +43,7 @@ Toda funcionalidade sai com a documentação no mesmo commit: spec em `docs/spec
 ## Fatos do projeto
 
 - **Domínio:** `financas.sispersonal.training` (subdomínio do domínio já pago; sem custo extra). Mesma VPS Hostinger, mesmo Caddy e mesmo Docker Compose do sispersonal, em `/opt/sispersonal/financas/`.
-- **Dados:** Firestore, sempre sob `usuarios/{uid}/...` (`lancamentos`, `categorias`, `fixas`, `regras`). Valores em **centavos** (negativo = saída). Cada registro tem `perfil`: `eu` ou `mae`.
+- **Dados:** Firestore, sempre sob `usuarios/{uid}/...` (`lancamentos`, `categorias`, `fixas`, `regras`). Valores em **centavos** (negativo = saída). Cada registro tem `perfil`: `eu` ou `mae` — os dois perfis ficam sob o mesmo login (o do desenvolvedor); o app só troca entre eles.
 - **Acesso:** só e-mails de `firestore.rules`, espelhados em `EMAILS_AUTORIZADOS` no `.env` da VPS — alterar os dois juntos.
 - **API (`api/`):** Hono em Node. `/api/extratos/importar` (login Firebase) e `/mcp` (chave fixa `MCP_TOKEN`). Grava no Firestore com a conta de serviço.
 - **Regras duplicadas de propósito:** `api/src/resumo.ts` ↔ `app/src/financas.ts`, e `normalizar` em `api/src/dominio.ts` ↔ `app/src/formatacao.ts`. Mudou um, mude o outro.

@@ -9,7 +9,7 @@ const CHAVE = 'sisfinancas.perfil'
 export function PerfilProvider({ children }: { children: ReactNode }) {
   const [perfil, setPerfil] = useState<FiltroPerfil>(() => {
     const salvo = localStorage.getItem(CHAVE)
-    return salvo === 'eu' || salvo === 'mae' || salvo === 'todos' ? salvo : 'eu'
+    return salvo === 'mae' ? 'mae' : 'eu' // 'todos' (versão antiga) cai em 'eu'
   })
   const definir = (p: FiltroPerfil) => {
     localStorage.setItem(CHAVE, p)

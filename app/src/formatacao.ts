@@ -64,3 +64,12 @@ export function normalizar(texto: string): string {
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 }
+
+/** Saída com sinal ("-R$ 100,00"), entrada sem ("R$ 4.000,00"). */
+export const formatarComSinal = (centavos: number) => (centavos < 0 ? '-' : '') + formatarReais(Math.abs(centavos))
+
+/** Dias do mês 'AAAA-MM'. */
+export function diasDoMes(mes: string): number {
+  const [a, m] = mes.split('-').map(Number)
+  return new Date(a, m, 0).getDate()
+}

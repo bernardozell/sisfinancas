@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { acharRegra, resumirMes, sugerirPadrao, type Categoria, type Fixa, type Lancamento } from './financas.ts'
+import { acharRegra, escalaDoEixo, fracaoClassificada, porSemana, resumirMes, sugerirPadrao, type Categoria, type Fixa, type Lancamento } from './financas.ts'
 import { formatarReais, lerReais, nomeDoMes, paraCampo, somarMeses } from './formatacao.ts'
 
 const l = (p: Partial<Lancamento>): Lancamento => ({
@@ -66,4 +66,27 @@ test('meses', () => {
   assert.equal(somarMeses('2026-01', -1), '2025-12')
   assert.equal(somarMeses('2026-12', 1), '2027-01')
   assert.equal(nomeDoMes('2026-03'), 'Março de 2026')
+})
+
+test('gasto por semana do mês', () => {
+  const s = porSemana(
+    [
+      l({ data: '2026-03-01', valor: -1000, fixaId: 'cond' }),
+      l({ data: '2026-03-07', valor: -500, categoriaId: 'acai' }),
+      l({ data: '2026-03-08', valor: -700, categoriaId: 'acai' }),
+      l({ data: '2026-03-31', valor: -300, categoriaId: 'ifood' }), // 31 cai na 5ª semana
+      l({ data: '2026-03-10', valor: -999 }), // sem classificação: fora do gráfico
+      l({ data: '2026-03-10', valor: 5000 }), // entrada
+    ],
+    '2026-03',
+  )
+  assert.equal(s.length, 5)
+  assert.deepEqual([s[0].fixas, s[0].variaveis, s[1].variaveis, s[4].variaveis], [1000, 500, 700, 300])
+  assert.equal(porSemana([], '2026-02').length, 4)
+})
+
+test('escala do eixo e fração classificada', () => {
+  assert.deepEqual(escalaDoEixo(0), { passo: 100, topo: 400 })
+  assert.deepEqual(escalaDoEixo(1_850_000), { passo: 500_000, topo: 2_000_000 })
+  assert.equal(fracaoClassificada([l({ categoriaId: 'a' }), l({}), l({ valor: 100 })]), 0.5)
 })

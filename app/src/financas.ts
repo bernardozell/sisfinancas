@@ -1,8 +1,8 @@
-import { normalizar } from './formatacao.ts'
+import { diasDoMes, normalizar } from './formatacao.ts'
 
 export type Perfil = 'eu' | 'mae'
-export type FiltroPerfil = Perfil | 'todos'
-export const NOME_PERFIL: Record<FiltroPerfil, string> = { eu: 'Minhas', mae: 'Mãe', todos: 'Todas' }
+export type FiltroPerfil = Perfil
+export const NOME_PERFIL: Record<Perfil, string> = { eu: 'Minhas', mae: 'Mãe' }
 
 export type Categoria = { id: string; nome: string }
 export type Fixa = { id: string; nome: string; valor: number; perfil: Perfil; ativa: boolean }
@@ -18,8 +18,7 @@ export type Lancamento = {
   origem: 'extrato' | 'manual'
 }
 
-export const doPerfil = <T extends { perfil: Perfil }>(itens: T[], filtro: FiltroPerfil) =>
-  filtro === 'todos' ? itens : itens.filter((i) => i.perfil === filtro)
+export const doPerfil = <T extends { perfil: Perfil }>(itens: T[], perfil: Perfil) => itens.filter((i) => i.perfil === perfil)
 
 export const classificado = (l: Lancamento) => !!(l.categoriaId || l.fixaId)
 
@@ -101,3 +100,32 @@ export const MODELO_FIXAS: { nome: string; valor: number }[] = [
 ].map(([nome, reais]) => ({ nome: nome as string, valor: (reais as number) * 100 }))
 
 export const MODELO_CATEGORIAS = ['Açaí', 'Supermercado', 'Remédio', 'iFood', 'Compras', 'Cuidadora', 'Seguros Mapfre']
+
+export type Semana = { rotulo: string; fixas: number; variaveis: number }
+
+/** Gasto classificado por semana do mês (dias 1–7, 8–14, 15–21, 22–28 e 29 em diante), em centavos positivos. */
+export function porSemana(lancamentos: Lancamento[], mes: string): Semana[] {
+  const semanas: Semana[] = Array.from({ length: Math.ceil(diasDoMes(mes) / 7) }, (_, i) => ({ rotulo: `${i + 1}ª sem.`, fixas: 0, variaveis: 0 }))
+  for (const l of lancamentos) {
+    if (l.valor >= 0 || !l.data.startsWith(mes)) continue
+    const semana = semanas[Math.min(Math.floor((Number(l.data.slice(8, 10)) - 1) / 7), semanas.length - 1)]
+    if (l.fixaId) semana.fixas -= l.valor
+    else if (l.categoriaId) semana.variaveis -= l.valor
+  }
+  return semanas
+}
+
+/** Escala "bonita" do eixo: passo entre 1, 2 e 5 vezes uma potência de 10 (em reais), com 4 linhas no máximo. */
+export function escalaDoEixo(maximoCentavos: number): { passo: number; topo: number } {
+  const reais = Math.max(maximoCentavos / 100, 4) // eixo nunca menor que R$ 4 (gráfico vazio ainda tem escala)
+  const bruto = reais / 4
+  const base = 10 ** Math.floor(Math.log10(bruto))
+  const passo = ([1, 2, 5, 10].find((m) => m * base >= bruto) ?? 10) * base
+  return { passo: passo * 100, topo: Math.ceil(reais / passo) * passo * 100 }
+}
+
+/** Percentual (0 a 1) de saídas já classificadas, por quantidade de lançamentos. */
+export function fracaoClassificada(lancamentos: Lancamento[]): number {
+  const saidas = lancamentos.filter((l) => l.valor < 0)
+  return saidas.length ? saidas.filter(classificado).length / saidas.length : 0
+}

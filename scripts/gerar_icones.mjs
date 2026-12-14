@@ -1,9 +1,9 @@
-// Gera os ícones PNG do PWA (app/public) sem dependências: três barras brancas sobre fundo verde.
+// Gera os ícones PNG do PWA (app/public) sem dependências: três barras brancas sobre fundo cinza.
 // Uso, na raiz do repositório: node scripts/gerar_icones.mjs
 import { deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-const VERDE = [14, 159, 110]
+const FUNDO = [75, 81, 87]
 const BRANCO = [255, 255, 255]
 
 function crc32(buf) {
@@ -54,7 +54,7 @@ function png(tamanho, { arredondado, escala }) {
           // escala < 1 afasta o desenho das bordas (ícone "maskable" precisa de margem de segurança)
           const gx = (x - 256) / escala + 256
           const gy = (y - 256) / escala + 256
-          const cor = BARRAS.some((b) => dentro(gx, gy, b)) ? BRANCO : VERDE
+          const cor = BARRAS.some((b) => dentro(gx, gy, b)) ? BRANCO : FUNDO
           if (fundo) acc = [acc[0] + cor[0], acc[1] + cor[1], acc[2] + cor[2], acc[3] + 255]
         }
       const n = ss * ss

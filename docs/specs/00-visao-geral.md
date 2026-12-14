@@ -6,7 +6,7 @@ Trocar a planilha de despesas por um app que faça o trabalho repetitivo: **traz
 
 ## Perfis
 
-Dois perfis no mesmo app: **Minhas** (`eu`) e **Mãe** (`mae`). Cada fixa, categoria-de-gasto e lançamento pertence a um perfil; as telas têm um seletor "Minhas | Mãe | Todas" que vale para o app inteiro. As **categorias** (variáveis) e as **regras** são compartilhadas. Hoje só o desenvolvedor tem login; dar acesso à mãe é incluir o e-mail dela nas regras (ver `docs/proximos-passos.md`).
+Dois perfis no mesmo app, **Minhas** (`eu`) e **Mãe** (`mae`), **sob um único login** (o do desenvolvedor, que cuida das contas dos dois). Cada fixa e lançamento pertence a um perfil; um seletor "Minhas | Mãe" no topo das telas troca de perfil, e a escolha fica lembrada no aparelho. **Categorias** e **regras** são compartilhadas. Não há visão combinada nem login da mãe (decisão de 2026-12-14).
 
 ## Conceitos
 
@@ -32,6 +32,7 @@ Servidor HTTP em `https://financas.sispersonal.training/mcp`, chave no cabeçalh
 | Módulo | Escrito | No ar |
 |---|---|---|
 | Resumo do mês | ✅ | ⏳ |
+| Análise (gráfico por semana) | ✅ | ⏳ |
 | Lançamentos e classificação | ✅ | ⏳ |
 | Despesas fixas | ✅ | ⏳ |
 | Importar extrato (OFX/CSV) | ✅ | ⏳ |
@@ -42,7 +43,7 @@ Servidor HTTP em `https://financas.sispersonal.training/mcp`, chave no cabeçalh
 
 ## Fora da v1
 
-Importar PDF de extrato · Open Finance (Pluggy; ver `docs/proximos-passos.md`) · cartão de crédito como fonte própria (hoje a fatura entra como CSV comum, e o pagamento da fatura no extrato deve ir para a fixa "Cartão de crédito" para não contar duas vezes) · login da mãe · gráficos.
+Importar PDF de extrato · Open Finance (Pluggy; ver `docs/proximos-passos.md`) · cartão de crédito como fonte própria (hoje a fatura entra como CSV comum, e o pagamento da fatura no extrato deve ir para a fixa "Cartão de crédito" para não contar duas vezes) · metas por categoria.
 
 ## Critérios de aceite da importação
 

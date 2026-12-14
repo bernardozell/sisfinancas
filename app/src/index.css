@@ -1,20 +1,26 @@
+/* ===== TEMA (tons de cinza) =====
+   Para trocar a cor do app (roxo, verde…), edite SÓ este bloco: o resto do CSS usa estas variáveis. */
 :root {
-  --cor-marca: #0e9f6e; /* faixa do topo: só títulos grandes em branco */
-  --cor-primaria: #0b7a56; /* botões e aba ativa: texto branco com contraste 5,4 */
-  --cor-primaria-ativa: #085f43;
+  --cor-marca: #4b5157; /* faixa do topo, cartão-resumo, barra de status do iPhone */
+  --cor-marca-escura: #2b3035; /* preenchimento do progresso, azulejos escuros */
+  --cor-sobre-marca: #ffffff;
+  --cor-primaria: #2b3035; /* botões e aba ativa: texto branco com contraste 13 */
+  --cor-primaria-ativa: #14171a;
   --cor-sobre-primaria: #ffffff;
-  --cor-texto: #12261f;
-  --cor-texto-secundario: #5a6b64;
-  --cor-fundo: #ffffff;
-  --cor-superficie: #edf7f3; /* campos, seletores e botão secundário */
-  --cor-borda: #d9ebe3;
-  --cor-erro: #c62828;
-  --cor-fixa: #1d4ed8;
-  --cor-variavel: #7e22ce;
-  --cor-total: #c62828;
+  --cor-fundo: #f3f4f5; /* a "folha" onde ficam as listas */
+  --cor-superficie: #e6e8ea; /* campos, seletores, cartão do gráfico */
+  --cor-superficie-forte: #d9dcdf; /* barra de abas */
+  --cor-borda: #cfd3d7;
+  --cor-texto: #1b1f23;
+  --cor-texto-secundario: #5b636a;
+  --cor-erro: #b3261e; /* só erros e ações destrutivas */
+  --azulejo-claro: #d0d4d8;
+  --azulejo-medio: #8e959c;
+  --grafico-1: #2b3035; /* série 1 (validada: contraste e separação, ver docs/app/design.md) */
+  --grafico-2: #7d858c; /* série 2 */
   --raio: 16px;
-  --raio-folha: 28px;
-  --altura-abas: 68px;
+  --raio-folha: 44px;
+  --altura-abas: 76px;
 
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
@@ -95,57 +101,146 @@ h3 {
 
 .conteudo {
   max-width: 640px;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding-bottom: calc(var(--altura-abas) + env(safe-area-inset-bottom) + 24px);
+  background: var(--cor-fundo);
+  padding-bottom: calc(var(--altura-abas) + env(safe-area-inset-bottom) + 28px);
 }
 
-.pagina {
+/* Faixa de cor no topo; a folha (.corpo) sobe por cima dela com cantos bem arredondados. */
+.topo {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 0 16px;
+  padding: calc(20px + env(safe-area-inset-top)) 22px calc(var(--raio-folha) + 18px);
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
 }
 
-/* Faixa verde com o título; o recorte arredondado embaixo faz o efeito de "folha" por cima. */
-.topo {
-  position: relative;
+.topo-linha {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0 -16px calc(2px - var(--raio-folha));
-  padding: calc(20px + env(safe-area-inset-top)) 16px calc(14px + var(--raio-folha)) 20px;
-  background: var(--cor-marca);
-  color: var(--cor-sobre-primaria);
-}
-
-.topo::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--raio-folha);
-  background: var(--cor-fundo);
-  border-radius: var(--raio-folha) var(--raio-folha) 0 0;
+  gap: 12px;
 }
 
 .topo h1 {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 600;
+  line-height: 1.2;
 }
 
-.topo-botao {
-  z-index: 1;
+.topo-titulo-central {
+  flex: 1;
+  text-align: center;
+}
+
+.saudacao {
+  display: flex;
+  flex-direction: column;
+}
+
+.saudacao span {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: calc(-1 * var(--raio-folha));
+  padding: 24px 18px 0;
+  border-radius: var(--raio-folha) var(--raio-folha) 0 0;
+  background: var(--cor-fundo);
+}
+
+.topo-botao,
+.sino {
+  position: relative;
   display: grid;
+  flex: none;
   place-items: center;
   width: 42px;
   height: 42px;
   border: none;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.25);
-  color: var(--cor-sobre-primaria);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+/* Métricas do topo (entradas × despesa total) e barra de progresso das fixas pagas. */
+.metricas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-top: 4px;
+}
+
+.metricas > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 16px;
+}
+
+.metricas > div:first-child {
+  padding-left: 0;
+  border-right: 1px solid rgb(255 255 255 / 0.35);
+}
+
+.metrica-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.metricas strong {
+  font-size: 1.45rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.progresso {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: 0.8rem;
+}
+
+.progresso-valor {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--cor-marca-escura);
+  color: var(--cor-sobre-marca);
+}
+
+.progresso-meta {
+  margin-left: auto;
+  padding-right: 14px;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.mensagem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 .secao {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 1.05rem;
   font-weight: 600;
 }
@@ -157,7 +252,188 @@ h3 {
   color: var(--cor-texto-secundario);
 }
 
-/* ---------- Abas ---------- */
+/* ---------- Cartão-resumo (anel + dados) ---------- */
+
+.cartao-destaque {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1px 1fr;
+  grid-template-areas: 'anel div dados' 'rotulo div dados';
+  column-gap: 16px;
+  align-items: center;
+  padding: 20px 28px 20px 18px;
+  border-radius: 28px;
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
+  text-decoration: none;
+}
+
+.cartao-destaque .anel {
+  grid-area: anel;
+}
+
+.cartao-destaque-ring-rotulo {
+  grid-area: rotulo;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.cartao-destaque-divisor {
+  grid-area: div;
+  align-self: stretch;
+  background: rgb(255 255 255 / 0.5);
+}
+
+.cartao-destaque-dados {
+  grid-area: dados;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cartao-destaque-dados > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.cartao-destaque-dados small {
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.cartao-destaque-dados strong {
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+
+.cartao-destaque-seta {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  translate: 0 -50%;
+  opacity: 0.8;
+}
+
+.anel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+}
+
+.anel svg {
+  position: absolute;
+  inset: 0;
+}
+
+.anel circle {
+  fill: none;
+  stroke-width: 6;
+}
+
+.anel-fundo {
+  stroke: rgb(255 255 255 / 0.9);
+}
+
+.anel-valor {
+  stroke: var(--cor-marca-escura);
+  stroke-linecap: round;
+}
+
+.anel-centro {
+  position: relative;
+  font-size: 1rem;
+}
+
+/* ---------- Listas no estilo do design ---------- */
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+}
+
+.azulejo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+}
+
+.azulejo-claro {
+  background: var(--azulejo-claro);
+  color: var(--cor-texto);
+}
+
+.azulejo-medio {
+  background: var(--azulejo-medio);
+  color: #fff;
+}
+
+.azulejo-escuro {
+  background: var(--cor-marca-escura);
+  color: #fff;
+}
+
+.item-principal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-principal strong {
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-principal small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cor-marca-escura);
+}
+
+/* Filetes verticais entre as colunas, como no design. */
+.item-meio {
+  max-width: 82px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-left: 1px solid var(--cor-borda);
+  border-right: 1px solid var(--cor-borda);
+  font-size: 0.78rem;
+  line-height: 36px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-valor {
+  min-width: 70px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- Abas flutuantes (ícones; a ativa fica em círculo cheio) ---------- */
 
 .abas {
   position: fixed;
@@ -165,28 +441,27 @@ h3 {
   inset: auto 0 0;
   display: flex;
   justify-content: space-around;
+  align-items: center;
+  max-width: 640px;
+  margin: 0 auto;
   height: calc(var(--altura-abas) + env(safe-area-inset-bottom));
-  padding: 6px 4px env(safe-area-inset-bottom);
-  background: var(--cor-fundo);
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -4px 20px rgb(18 38 31 / 0.08);
+  padding: 0 8px env(safe-area-inset-bottom);
+  border-radius: 36px 36px 0 0;
+  background: var(--cor-superficie-forte);
 }
 
 .aba {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  color: var(--cor-texto-secundario);
-  font-size: 0.68rem;
-  text-decoration: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  color: var(--cor-texto);
 }
 
 .aba.active {
-  color: var(--cor-primaria);
-  font-weight: 600;
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
 }
 
 .aba-icone {
@@ -196,8 +471,8 @@ h3 {
 
 .selo {
   position: absolute;
-  top: -6px;
-  left: 14px;
+  top: -8px;
+  right: -10px;
   min-width: 18px;
   padding: 0 5px;
   border-radius: 999px;
@@ -207,6 +482,91 @@ h3 {
   font-weight: 600;
   line-height: 18px;
   text-align: center;
+}
+
+.sino .selo {
+  top: -2px;
+  right: -2px;
+}
+
+/* ---------- Gráfico ---------- */
+
+.grafico-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 14px 14px;
+  border-radius: 28px;
+  background: var(--cor-superficie);
+}
+
+.grafico-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: 0.95rem;
+}
+
+.legenda {
+  display: flex;
+  gap: 12px;
+  font-size: 0.75rem;
+}
+
+.legenda span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legenda i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.grafico-cartao svg {
+  width: 100%;
+  height: auto;
+}
+
+.eixo-texto {
+  fill: var(--cor-texto-secundario);
+  font-size: 10px;
+}
+
+.eixo-grade {
+  stroke: var(--cor-borda);
+  stroke-dasharray: 2 3;
+}
+
+.eixo-base {
+  stroke: var(--cor-texto-secundario);
+}
+
+.grupo-barras {
+  cursor: pointer;
+}
+
+.grafico-detalhe {
+  min-height: 2.6em;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 0.82rem;
+  color: var(--cor-texto-secundario);
+}
+
+.grafico-detalhe strong {
+  color: var(--cor-texto);
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* ---------- Controles ---------- */
@@ -256,6 +616,17 @@ h3 {
   border: none;
   border-radius: 999px;
   background: var(--cor-fundo);
+}
+
+.seletor-mes.na-faixa {
+  align-self: flex-start;
+  background: rgb(255 255 255 / 0.18);
+  color: var(--cor-sobre-marca);
+}
+
+.seletor-mes.na-faixa button {
+  background: transparent;
+  color: var(--cor-sobre-marca);
 }
 
 .seletor-mes button:disabled {
@@ -390,103 +761,24 @@ button:disabled {
   text-align: left;
 }
 
-.cartao.linha,
-.cartao.lancamento {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
-.cartao.inativa {
-  opacity: 0.55;
-}
 
-.lancamento-dia {
-  min-width: 42px;
-  color: var(--cor-texto-secundario);
-  font-size: 0.85rem;
-}
 
-.lancamento-descricao {
-  display: block;
-  overflow: hidden;
-  font-size: 0.92rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.entrada {
-  color: var(--cor-primaria);
-}
 
-.status {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--cor-borda);
-  border-radius: 999px;
-}
 
-.status-ok {
-  border-color: var(--cor-primaria);
-  background: var(--cor-primaria);
-  color: #fff;
-}
 
-.valor-fixa {
-  font-weight: 500;
-  white-space: nowrap;
-}
 
 /* ---------- Resumo ---------- */
 
-.totais {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
 
-.total {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px;
-  border-radius: 18px;
-  background: var(--cor-superficie);
-  font-size: 0.8rem;
-}
 
-.total strong {
-  font-size: 1.15rem;
-}
 
-.total small {
-  color: var(--cor-texto-secundario);
-}
 
-.total-grande {
-  grid-column: 1 / -1;
-  align-items: center;
-  text-align: center;
-}
 
-.total-grande strong {
-  font-size: 1.6rem;
-}
 
-.cor-fixa {
-  color: var(--cor-fixa);
-}
 
-.cor-variavel {
-  color: var(--cor-variavel);
-}
 
-.cor-total {
-  color: var(--cor-total);
-}
 
 .aviso-classificar {
   display: flex;
@@ -624,7 +916,7 @@ button:disabled {
   align-items: center;
   min-height: 100dvh;
   padding: calc(24px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, var(--cor-marca) 0%, #34c08f 55%, #d8f3e8 85%, var(--cor-fundo) 100%);
+  background: linear-gradient(180deg, var(--cor-marca) 0%, #6b7178 55%, #dcdfe2 85%, var(--cor-fundo) 100%);
   text-align: center;
 }
 
@@ -642,7 +934,7 @@ button:disabled {
   margin-bottom: 16px;
   border: 4px solid rgb(255 255 255 / 0.9);
   border-radius: 32px;
-  box-shadow: 0 12px 32px rgb(0 70 40 / 0.3);
+  box-shadow: 0 12px 32px rgb(20 23 26 / 0.3);
 }
 
 .login-marca h1 {
@@ -720,4 +1012,10 @@ button:disabled {
 
 .versao {
   font-size: 0.75rem;
+}
+
+.cartao.linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }

@@ -1,9 +1,9 @@
-import { Plus } from 'lucide-react'
+import { Plus, Receipt } from 'lucide-react'
 import { useState } from 'react'
-import { Carregando, Folha, SeletorPerfil, Topo, Vazio } from '../components/Controles'
+import { Carregando, Folha, ItemLista, Pagina, SeletorPerfil, Vazio } from '../components/Controles'
 import { atualizarFixa, criarFixa, criarVarios, excluirFixa, useFixas, useRegras } from '../dados'
 import { doPerfil, MODELO_FIXAS, NOME_PERFIL, type Fixa, type Perfil, type Regra } from '../financas'
-import { formatarReais, lerReais, paraCampo } from '../formatacao'
+import { formatarReais, formatarReaisCurto, lerReais, paraCampo } from '../formatacao'
 import { usePerfil } from '../perfil'
 import { useUid } from '../useAuth'
 
@@ -13,18 +13,20 @@ export function Fixas() {
   const fixas = useFixas(uid)
   const regras = useRegras(uid) ?? []
   const [editando, setEditando] = useState<Fixa | 'nova' | null>(null)
-  const perfilAtivo: Perfil = perfil === 'todos' ? 'eu' : perfil
+  const perfilAtivo: Perfil = perfil
 
   const lista = fixas && doPerfil(fixas, perfil)
   const total = (lista ?? []).filter((f) => f.ativa).reduce((s, f) => s + f.valor, 0)
 
   return (
-    <section className="pagina">
-      <Topo titulo="Despesas fixas">
+    <Pagina
+      titulo="Despesas fixas"
+      acao={
         <button className="topo-botao" aria-label="Nova despesa fixa" onClick={() => setEditando('nova')}>
           <Plus size={22} />
         </button>
-      </Topo>
+      }
+    >
       <SeletorPerfil />
       {!lista ? (
         <Carregando />
@@ -39,23 +41,24 @@ export function Fixas() {
           <p className="texto-secundario centro">
             Previsto por mês: <strong>{formatarReais(total)}</strong>
           </p>
-          <ul className="cartoes">
+          <div className="lista">
             {lista.map((f) => (
-              <li key={f.id}>
-                <button className={f.ativa ? 'cartao linha' : 'cartao linha inativa'} onClick={() => setEditando(f)}>
-                  <span className="grow">
-                    {f.nome}
-                    {perfil === 'todos' && <small className="texto-secundario"> · {NOME_PERFIL[f.perfil]}</small>}
-                  </span>
-                  <strong>{formatarReais(f.valor)}</strong>
-                </button>
-              </li>
+              <ItemLista
+                key={f.id}
+                Icone={Receipt}
+                tom={f.ativa ? 'escuro' : 'claro'}
+                titulo={f.nome}
+                subtitulo={f.ativa ? undefined : 'Inativa'}
+                meio="Mensal"
+                valor={`-${formatarReaisCurto(f.valor)}`}
+                aoClicar={() => setEditando(f)}
+              />
             ))}
-          </ul>
+          </div>
         </>
       )}
       {editando && <FormFixa uid={uid} regras={regras} fixa={editando === 'nova' ? null : editando} perfilInicial={perfilAtivo} aoFechar={() => setEditando(null)} />}
-    </section>
+    </Pagina>
   )
 }
 

@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Carregando, Topo } from '../components/Controles'
+import { Carregando, Pagina } from '../components/Controles'
 import { criarCategoria, criarVarios, excluirCategoria, excluirRegra, renomearCategoria, useCategorias, useFixas, useRegras } from '../dados'
 import { auth } from '../firebase'
 import { MODELO_CATEGORIAS } from '../financas'
@@ -32,8 +32,7 @@ export function Ajustes() {
   }
 
   return (
-    <section className="pagina">
-      <Topo titulo="Ajustes" />
+    <Pagina titulo="Ajustes">
 
       <h2 className="secao">Categorias (despesas variáveis)</h2>
       {categorias.length === 0 && (
@@ -85,6 +84,6 @@ export function Ajustes() {
         Sair
       </button>
       <p className="texto-secundario centro versao">Versão {__VERSAO__}</p>
-    </section>
+    </Pagina>
   )
 }

@@ -2,13 +2,13 @@ import { CheckCircle2, FileUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErroApi, importarExtrato, type ResultadoImportacao } from '../api'
-import { SeletorPerfil, Topo } from '../components/Controles'
+import { Pagina, SeletorPerfil } from '../components/Controles'
 import type { Perfil } from '../financas'
 import { usePerfil } from '../perfil'
 
 export function Importar() {
   const { perfil } = usePerfil()
-  const perfilAlvo: Perfil = perfil === 'todos' ? 'eu' : perfil
+  const perfilAlvo: Perfil = perfil
   const entrada = useRef<HTMLInputElement>(null)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
@@ -30,9 +30,8 @@ export function Importar() {
   }
 
   return (
-    <section className="pagina">
-      <Topo titulo="Importar extrato" />
-      <SeletorPerfil comTodas={false} />
+    <Pagina titulo="Importar extrato">
+      <SeletorPerfil />
       <p className="texto-secundario">
         Exporte o extrato (ou a fatura) no app do banco em <strong>OFX</strong> ou <strong>CSV</strong> e envie aqui. O que já foi importado
         antes é ignorado, então pode enviar períodos que se sobrepõem.
@@ -62,6 +61,6 @@ export function Importar() {
           )}
         </div>
       )}
-    </section>
+    </Pagina>
   )
 }

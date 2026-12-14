@@ -15,19 +15,20 @@ firestore.rules acesso aos dados
 |---|---|
 | `main.tsx`, `App.tsx` | entrada e rotas; login → `Login`, sem acesso → `SemAcesso` |
 | `auth.tsx`, `useAuth.ts`, `firebase.ts` | login Google; checagem de acesso lendo `usuarios/{uid}` |
-| `perfil.tsx` | perfil em foco (Minhas/Mãe/Todas), guardado no aparelho |
+| `perfil.tsx` | perfil em foco (Minhas/Mãe), guardado no aparelho |
 | `financas.ts` | tipos e regras puras: resumo do mês, achar regra, modelo da planilha (com `financas.test.ts`) |
 | `formatacao.ts` | reais, meses, normalização de texto (puro) |
 | `dados.ts` | hooks de leitura (Firestore em tempo real) e gravações |
 | `api.ts` | envio do extrato à API com o token do login |
 | `memoria.ts`, `atualizacao.ts` | tela não pisca ao trocar de aba; aviso de versão nova (copiados do sispersonal) |
-| `components/Controles.tsx` | `Topo`, `SeletorPerfil`, `SeletorMes`, `Folha` (sheet), `Vazio`, `Carregando` |
+| `components/Controles.tsx` | `Pagina` (faixa + folha), `SeletorPerfil`, `SeletorMes`, `ItemLista`/`Azulejo`, `Anel`, `Folha` (sheet), `Vazio`, `Carregando` |
+| `components/GraficoSemanas.tsx` | barras fixas × variáveis por semana, em SVG |
 | `components/Layout.tsx` | barra de abas, com contador de pendentes |
 | `pages/` | `Resumo`, `Lancamentos` (+ folhas de classificar e novo gasto), `Fixas`, `Importar`, `Ajustes` |
 
 ## Rotas
 
-`/` Resumo · `/lancamentos` · `/fixas` · `/importar` · `/ajustes`
+`/` Resumo · `/analise` (aberta pelo cartão do Resumo) · `/lancamentos` · `/fixas` · `/importar` · `/ajustes`
 
 ## Firestore (`usuarios/{uid}/...`)
 

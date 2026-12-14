@@ -2,6 +2,7 @@ import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route,
 import { RouterProvider } from 'react-router/dom'
 import { Layout } from './components/Layout'
 import { Ajustes } from './pages/Ajustes'
+import { Analise } from './pages/Analise'
 import { Fixas } from './pages/Fixas'
 import { Importar } from './pages/Importar'
 import { Lancamentos } from './pages/Lancamentos'
@@ -28,6 +29,7 @@ const roteador = createBrowserRouter(
         <Route path="fixas" element={<Fixas />} />
         <Route path="importar" element={<Importar />} />
         <Route path="ajustes" element={<Ajustes />} />
+        <Route path="analise" element={<Analise />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Route>,

@@ -1,6 +1,6 @@
-import { Plus } from 'lucide-react'
+import { CircleHelp, Plus, TrendingDown, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
-import { Carregando, Folha, SeletorMes, SeletorPerfil, Topo, Vazio } from '../components/Controles'
+import { Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPerfil, Vazio } from '../components/Controles'
 import {
   classificarLancamento,
   criarCategoria,
@@ -13,7 +13,7 @@ import {
   useNaoClassificados,
 } from '../dados'
 import { classificado, doPerfil, NOME_PERFIL, sugerirPadrao, type Categoria, type Fixa, type Lancamento, type Perfil } from '../financas'
-import { diaMes, formatarReais, hojeIso, lerReais, mesAtual, normalizar } from '../formatacao'
+import { diaMes, formatarComSinal, formatarReais, hojeIso, lerReais, mesAtual, normalizar } from '../formatacao'
 import { usePerfil } from '../perfil'
 import { useUid } from '../useAuth'
 
@@ -36,12 +36,14 @@ export function Lancamentos() {
   const qtdPendentes = doPerfil(pendentes ?? [], perfil).length
 
   return (
-    <section className="pagina">
-      <Topo titulo="Lançamentos">
+    <Pagina
+      titulo="Lançamentos"
+      acao={
         <button className="topo-botao" aria-label="Novo lançamento" onClick={() => setNovo(true)}>
           <Plus size={22} />
         </button>
-      </Topo>
+      }
+    >
       <SeletorPerfil />
       <div className="segmentado">
         <button className={aba === 'pendentes' ? 'ativo' : ''} onClick={() => setAba('pendentes')}>
@@ -61,30 +63,27 @@ export function Lancamentos() {
           texto={aba === 'pendentes' ? 'Importe um extrato para trazer novos lançamentos.' : undefined}
         />
       ) : (
-        <ul className="cartoes">
+        <div className="lista">
           {filtrada.map((l) => (
-            <li key={l.id}>
-              <button className="cartao lancamento" onClick={() => setAberto(l)}>
-                <span className="lancamento-dia">{diaMes(l.data)}</span>
-                <span className="grow">
-                  <span className="lancamento-descricao">{l.descricao}</span>
-                  <small className="texto-secundario">
-                    {perfil === 'todos' && `${NOME_PERFIL[l.perfil]} · `}
-                    {l.valor > 0 ? 'Entrada' : classificado(l) ? (nomes.get(l.categoriaId ?? l.fixaId ?? '') ?? 'Removida') : 'Sem classificação'}
-                  </small>
-                </span>
-                <strong className={l.valor > 0 ? 'entrada' : ''}>{formatarReais(Math.abs(l.valor))}</strong>
-              </button>
-            </li>
+            <ItemLista
+              key={l.id}
+              Icone={l.valor > 0 ? TrendingUp : classificado(l) ? TrendingDown : CircleHelp}
+              tom={l.valor > 0 ? 'medio' : classificado(l) ? 'escuro' : 'claro'}
+              titulo={l.descricao}
+              subtitulo={diaMes(l.data)}
+              meio={l.valor > 0 ? 'Entrada' : classificado(l) ? (nomes.get(l.categoriaId ?? l.fixaId ?? '') ?? 'Removida') : 'Classificar'}
+              valor={formatarComSinal(l.valor)}
+              aoClicar={() => setAberto(l)}
+            />
           ))}
-        </ul>
+        </div>
       )}
 
       {aberto && categorias && fixas && (
         <ClassificarFolha uid={uid} lancamento={aberto} categorias={categorias} fixas={fixas} pendentes={pendentes ?? []} aoFechar={() => setAberto(null)} />
       )}
       {novo && categorias && fixas && <NovoLancamentoFolha uid={uid} categorias={categorias} fixas={fixas} aoFechar={() => setNovo(false)} />}
-    </section>
+    </Pagina>
   )
 }
 
@@ -239,7 +238,7 @@ function ClassificarFolha({
 
 function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string; categorias: Categoria[]; fixas: Fixa[]; aoFechar: () => void }) {
   const { perfil: perfilGlobal } = usePerfil()
-  const [perfil, setPerfil] = useState<Perfil>(perfilGlobal === 'mae' ? 'mae' : 'eu')
+  const [perfil, setPerfil] = useState<Perfil>(perfilGlobal)
   const [descricao, setDescricao] = useState('')
   const [valorTexto, setValorTexto] = useState('')
   const [data, setData] = useState(hojeIso())
