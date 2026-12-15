@@ -4,8 +4,14 @@ A VPS, o Caddy e o Docker Compose **já existem** (são os do sispersonal, em `/
 
 ## 1. Firebase (console.firebase.google.com)
 
+> **Feito em 2026-12-15:** projeto `sisfinancas-4439`, app web registrado e Firestore em `southamerica-east1` com as regras publicadas. A região do Firestore **não muda depois**: crie o banco já em `southamerica-east1` (a CLI cria em `nam5` se o banco não existir).
+
 1. Criar o projeto (ex.: `sisfinancas`) — Firestore em `southamerica-east1`, modo produção.
 2. **Authentication** → ativar o provedor **Google**. Em *Configurações → Domínios autorizados*, incluir `financas.sispersonal.training`.
+   **Login com redirecionamento no próprio domínio:** o app usa `authDomain = financas.sispersonal.training`. No Google Cloud Console (APIs e serviços → Credenciais → *Web client (auto created by Google Service)*), cadastre:
+   - *Origens JavaScript autorizadas:* `https://financas.sispersonal.training`
+   - *URIs de redirecionamento autorizados:* `https://financas.sispersonal.training/__/auth/handler` (o **caminho inteiro**; só o domínio dá `Erro 400: redirect_uri_mismatch`).
+   Não é preciso criar usuários no console: o usuário Google aparece em *Authentication → Usuários* no primeiro login. O provedor *E-mail/senha* pode ficar desativado.
 3. **Configurações do projeto → Seus apps → Web**: registrar o app e copiar `apiKey`, `projectId` e `appId`.
 4. **Contas de serviço → Gerar nova chave privada**: baixa um JSON. É a chave que a API usa para gravar; **não vai para o git**.
 5. Em `.firebaserc`, trocar `SEU-PROJETO-FIREBASE` pelo id do projeto; publicar as regras: `firebase deploy --only firestore:rules`.
@@ -38,6 +44,8 @@ No repositório `bernardozell/sisfinancas`, *Settings → Secrets and variables 
 | Variável | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` | do passo 1.3 |
 | Variável | `VPS_HOST`, `VPS_KNOWN_HOSTS` | os mesmos do sispersonal |
 | Segredo | `DEPLOY_SSH_KEY` | chave **nova** só deste repo |
+
+**Atenção:** só `DEPLOY_SSH_KEY` vai em *Secrets*. As cinco outras vão em *Variables* (o workflow lê `vars.*`); em *Secrets* elas chegam vazias (o erro é `host ''` ou `chave inválida`). `DEPLOY_SSH_KEY` aceita a chave em texto (PEM) ou **em base64 numa linha** (`base64 -w0 chave`), que não se corrompe ao colar.
 
 Chave nova: `ssh-keygen -t ed25519 -f deploy-financas -N ''`; na VPS, no `~/.ssh/authorized_keys` do usuário `zell`, acrescente a pública com o comando forçado deste projeto (assim a chave só publica o site do Finanças):
 
