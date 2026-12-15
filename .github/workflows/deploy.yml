@@ -53,7 +53,12 @@ jobs:
           HOST: ${{ vars.VPS_HOST }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          # Aceita a chave em texto (PEM) ou em base64 numa linha só (mais difícil de corromper ao colar).
+          case "$SSH_KEY" in
+            *"BEGIN OPENSSH"*) printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy ;;
+            *) printf '%s' "$SSH_KEY" | tr -d ' \r\n' | base64 -d > ~/.ssh/deploy ;;
+          esac
+          chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           # A chave só consegue executar /opt/sispersonal/financas/receber-site.sh (comando forçado).
           ssh-keygen -y -f ~/.ssh/deploy > /dev/null 2> /tmp/chave.err || { echo "::error::chave privada inválida: $(head -c 200 /tmp/chave.err)"; exit 1; }
