@@ -56,7 +56,8 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           # A chave só consegue executar /opt/sispersonal/financas/receber-site.sh (comando forçado).
-          tar -C dist -czf - . | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes zell@"$HOST"
+          ssh-keygen -y -f ~/.ssh/deploy > /dev/null 2> /tmp/chave.err || { echo "::error::chave privada inválida: $(head -c 200 /tmp/chave.err)"; exit 1; }
+          tar -C dist -czf - . | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes zell@"$HOST" 2> /tmp/ssh.err || { echo "::error::ssh falhou: $(tr '\n' ' ' < /tmp/ssh.err | head -c 400)"; exit 1; }
 
       - name: Verificar o site
         run: curl -fsS -o /dev/null -w "HTTP %{http_code}\n" https://financas.sispersonal.training/
