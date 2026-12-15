@@ -1,4 +1,4 @@
-# Publica o PWA do Finanças na VPS a cada push na main que altere o app. Variáveis corrigidas em 15/12/2026.
+# Publica o PWA do Finanças na VPS a cada push na main que altere o app. Chave de deploy corrigida em 15/12/2026.
 # Mudanças em infra/, api/ e firestore.rules continuam manuais — ver docs/infra/02-ci-cd.md.
 name: Deploy do app
 
