@@ -1,6 +1,8 @@
 import type { Calendario, Lancamento, Perfil, Regra } from './dominio.ts'
 
 export type Categoria = { id: string; nome: string }
+export type Existente = { descricao: string; perfil: Perfil }
+export type Mudanca = { id: string; descricao?: string; perfil?: Perfil }
 export type Fixa = { id: string; nome: string; valor: number; perfil: Perfil; ativa: boolean }
 
 /** Acesso aos dados do usuário. A implementação real é o Firestore (firestore.ts); os testes usam uma em memória. */
@@ -9,12 +11,12 @@ export interface Repositorio {
   categorias(): Promise<Categoria[]>
   fixas(): Promise<Fixa[]>
   /**
-   * Dos ids dados, os que já existem (para não lançar duas vezes), com a descrição gravada;
+   * Dos ids dados, os que já existem (para não lançar duas vezes), com a descrição e o perfil gravados;
    * `null` = excluído pelo usuário (não volta ao reimportar).
    */
-  existentes(ids: string[]): Promise<Map<string, string | null>>
-  /** Troca a descrição de lançamentos já gravados (reimportar traz o nome do beneficiário que faltava). */
-  atualizarDescricoes(mudancas: { id: string; descricao: string }[]): Promise<void>
+  existentes(ids: string[]): Promise<Map<string, Existente | null>>
+  /** Atualiza lançamentos já gravados: descrição (nome do beneficiário que faltava) e/ou perfil (extrato reimportado como da mãe). */
+  atualizar(mudancas: Mudanca[]): Promise<void>
   gravar(lancamentos: Lancamento[]): Promise<void>
   /** Fechamento padrão e datas próprias dos exercícios do usuário. */
   calendario(): Promise<Calendario>

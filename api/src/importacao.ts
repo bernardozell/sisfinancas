@@ -1,11 +1,12 @@
 import { acharRegra, idsDosMovimentos, type Lancamento, type Perfil } from './dominio.ts'
 import { lerExtrato } from './extrato.ts'
-import type { Repositorio } from './repositorio.ts'
+import type { Mudanca, Repositorio } from './repositorio.ts'
 
 export type ResultadoImportacao = {
   lidos: number
   novos: number
   duplicados: number
+  perfilCorrigido: number // já existiam no outro perfil (extrato importado antes como seu) e mudaram para o escolhido
   descricoesAtualizadas: number // já existiam, mas agora com o nome do beneficiário
   entradasIgnoradas: number // créditos do extrato: entradas só são lançadas à mão
   classificados: number // novos que já entraram classificados por uma regra
@@ -23,14 +24,26 @@ export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: 
   const lidos = lerExtrato(dados)
   const movimentos = lidos.filter((m) => m.valor < 0)
   const ids = idsDosMovimentos(perfil, movimentos)
-  const [existentes, regras] = await Promise.all([repo.existentes(ids), repo.regras()])
+  // O id leva o perfil. Antes de existir a escolha "de quem é o extrato", tudo entrava como "eu": o mesmo
+  // movimento com o id do outro perfil já é este lançamento (não duplica; passa para o perfil escolhido).
+  const idsOutro = idsDosMovimentos(perfil === 'eu' ? 'mae' : 'eu', movimentos)
+  const [existentes, regras] = await Promise.all([repo.existentes([...ids, ...idsOutro]), repo.regras()])
 
   const novos: Lancamento[] = []
-  const atualizadas: { id: string; descricao: string }[] = []
+  const mudancas: Mudanca[] = []
+  let perfilCorrigido = 0
   movimentos.forEach((m, i) => {
-    if (existentes.has(ids[i])) {
-      const atual = existentes.get(ids[i])
-      if (atual != null && atual !== m.descricao) atualizadas.push({ id: ids[i], descricao: m.descricao })
+    const id = existentes.has(ids[i]) ? ids[i] : existentes.has(idsOutro[i]) ? idsOutro[i] : null
+    if (id) {
+      const atual = existentes.get(id)
+      if (!atual) return // excluído pelo usuário
+      const mudanca: Mudanca = { id }
+      if (atual.descricao !== m.descricao) mudanca.descricao = m.descricao
+      if (id === idsOutro[i] && atual.perfil !== perfil) {
+        mudanca.perfil = perfil
+        perfilCorrigido++
+      }
+      if (mudanca.descricao || mudanca.perfil) mudancas.push(mudanca)
       return
     }
     const regra = acharRegra(m.descricao, perfil, regras)
@@ -46,7 +59,7 @@ export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: 
     })
   })
   await repo.gravar(novos)
-  await repo.atualizarDescricoes(atualizadas)
+  await repo.atualizar(mudancas)
 
   const classificados = novos.filter((l) => l.categoriaId || l.fixaId).length
   const datas = lidos.map((m) => m.data).sort()
@@ -54,7 +67,8 @@ export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: 
     lidos: lidos.length,
     novos: novos.length,
     duplicados: movimentos.length - novos.length,
-    descricoesAtualizadas: atualizadas.length,
+    descricoesAtualizadas: mudancas.filter((x) => x.descricao).length,
+    perfilCorrigido,
     entradasIgnoradas: lidos.length - movimentos.length,
     classificados,
     naoClassificados: novos.length - classificados,

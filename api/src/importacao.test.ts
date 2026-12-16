@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Lancamento, Regra } from './dominio.ts'
 import { importarExtrato } from './importacao.ts'
-import type { Repositorio } from './repositorio.ts'
+import type { Existente, Mudanca, Repositorio } from './repositorio.ts'
 
 function repoEmMemoria(regras: Regra[]) {
   const guardados = new Map<string, Lancamento>()
@@ -10,14 +10,14 @@ function repoEmMemoria(regras: Regra[]) {
   const repo = {
     regras: async () => regras,
     existentes: async (ids: string[]) => {
-      const achados = new Map<string, string | null>()
+      const achados = new Map<string, Existente | null>()
       for (const id of ids) {
         if (excluidos.has(id)) achados.set(id, null)
-        else if (guardados.has(id)) achados.set(id, guardados.get(id)!.descricao)
+        else if (guardados.has(id)) achados.set(id, { descricao: guardados.get(id)!.descricao, perfil: guardados.get(id)!.perfil })
       }
       return achados
     },
-    atualizarDescricoes: async (ms: { id: string; descricao: string }[]) => ms.forEach((m) => (guardados.get(m.id)!.descricao = m.descricao)),
+    atualizar: async (ms: Mudanca[]) => ms.forEach(({ id, ...campos }) => Object.assign(guardados.get(id)!, campos)),
     gravar: async (ls: Lancamento[]) => ls.forEach((l) => guardados.set(l.id, l)),
   } as unknown as Repositorio
   return { repo, guardados, excluidos }
@@ -73,4 +73,18 @@ test('coluna DETALHES traz o beneficiário do Pix', async () => {
   const csv = 'DATA;LANÇAMENTO;DETALHES;VALOR\n05/03/2026;PIX ENVIADO;FULANO DE TAL;-42,50\n06/03/2026;COMPRA CARTAO;;-10,00\n'
   await importarExtrato(repo, 'eu', new TextEncoder().encode(csv))
   assert.deepEqual([...guardados.values()].map((l) => l.descricao).sort(), ['COMPRA CARTAO', 'PIX ENVIADO - FULANO DE TAL'])
+})
+
+test('extrato da mãe importado antes como seu: reimportar como "mae" não duplica e muda o perfil', async () => {
+  const { repo, guardados } = repoEmMemoria([{ id: 'r', padrao: 'ifood', categoriaId: 'cat-ifood', fixaId: null, perfil: null }])
+  const bytes = new TextEncoder().encode(CSV)
+  await importarExtrato(repo, 'eu', bytes)
+  const r = await importarExtrato(repo, 'mae', bytes)
+  assert.equal(r.novos, 0)
+  assert.equal(r.perfilCorrigido, 2)
+  assert.equal(guardados.size, 2)
+  assert.deepEqual([...guardados.values()].map((l) => l.perfil), ['mae', 'mae'])
+  assert.equal([...guardados.values()].find((l) => l.descricao.startsWith('IFOOD'))?.categoriaId, 'cat-ifood') // classificação mantida
+  const de_novo = await importarExtrato(repo, 'mae', bytes)
+  assert.equal(de_novo.novos + de_novo.perfilCorrigido, 0)
 })

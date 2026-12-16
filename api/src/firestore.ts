@@ -2,7 +2,7 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore, type DocumentData } from 'firebase-admin/firestore'
 import { config } from './config.ts'
 import { ehData, limitarDia, normalizar, periodoDoMes, type Calendario, type Lancamento, type Perfil, type Regra } from './dominio.ts'
-import type { Categoria, Fixa, Repositorio } from './repositorio.ts'
+import type { Categoria, Existente, Fixa, Repositorio } from './repositorio.ts'
 
 // Credencial: GOOGLE_APPLICATION_CREDENTIALS aponta para o JSON da conta de serviço (montado no container).
 const app = initializeApp({ credential: applicationDefault(), projectId: config.projetoFirebase })
@@ -50,22 +50,22 @@ export function repositorioDoUsuario(uid: string): Repositorio {
       }))
     },
     async existentes(ids) {
-      const achados = new Map<string, string | null>()
+      const achados = new Map<string, Existente | null>()
       for (let i = 0; i < ids.length; i += 150) {
         const parte = ids.slice(i, i + 150)
         const docs = await db.getAll(...parte.map((id) => col('lancamentos').doc(id)), ...parte.map((id) => col('excluidos').doc(id)))
         for (const d of docs) {
           if (!d.exists) continue
           if (d.ref.parent.id === 'excluidos') achados.set(d.id, null)
-          else if (!achados.has(d.id)) achados.set(d.id, d.get('descricao') ?? '')
+          else if (!achados.has(d.id)) achados.set(d.id, { descricao: d.get('descricao') ?? '', perfil: d.get('perfil') })
         }
       }
       return achados
     },
-    async atualizarDescricoes(mudancas) {
+    async atualizar(mudancas) {
       for (let i = 0; i < mudancas.length; i += 400) {
         const lote = db.batch()
-        for (const { id, descricao } of mudancas.slice(i, i + 400)) lote.update(col('lancamentos').doc(id), { descricao })
+        for (const { id, ...campos } of mudancas.slice(i, i + 400)) lote.update(col('lancamentos').doc(id), campos)
         await lote.commit()
       }
     },

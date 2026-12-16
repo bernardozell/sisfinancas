@@ -137,6 +137,18 @@ export async function criarLancamentoManual(uid: string, l: { perfil: Perfil; da
   await addDoc(col(uid, 'lancamentos'), { ...l, origem: 'manual', criadoEm: serverTimestamp() })
 }
 
+/** Exclui vários de uma vez (mesma marca em `excluidos/`). Lotes de 200: cada um gasta 2 operações, e o limite é 500. */
+export async function excluirLancamentos(uid: string, ids: string[]) {
+  for (let i = 0; i < ids.length; i += 200) {
+    const lote = writeBatch(db)
+    for (const id of ids.slice(i, i + 200)) {
+      lote.delete(doc(col(uid, 'lancamentos'), id))
+      lote.set(doc(col(uid, 'excluidos'), id), { em: serverTimestamp() })
+    }
+    await lote.commit()
+  }
+}
+
 /** Exclui o lançamento e deixa uma marca em `excluidos/{id}`: reimportar o mesmo extrato não o traz de volta. */
 export async function excluirLancamento(uid: string, id: string) {
   const lote = writeBatch(db)

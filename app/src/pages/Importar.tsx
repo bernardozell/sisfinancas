@@ -65,6 +65,7 @@ export function Importar() {
           <ul>
             <li>{resultado.lidos} linhas lidas ({resultado.periodo.de.split('-').reverse().join('/')} a {resultado.periodo.ate.split('-').reverse().join('/')})</li>
             <li>{resultado.duplicados} já existiam</li>
+            {!!resultado.perfilCorrigido && <li>{resultado.perfilCorrigido} já existiam no outro perfil e passaram para este (não duplicaram)</li>}
             {!!resultado.descricoesAtualizadas && <li>{resultado.descricoesAtualizadas} descrições completadas (ex.: nome de quem recebeu o Pix)</li>}
             {!!resultado.entradasIgnoradas && <li>{resultado.entradasIgnoradas} entradas ignoradas (lance as entradas à mão)</li>}
             <li>{resultado.classificados} classificados pelas regras</li>

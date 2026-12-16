@@ -1,4 +1,4 @@
-import { CircleHelp, Plus, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
+import { CircleCheck, CircleHelp, Circle, Plus, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { Carregando, Folha, ItemLista, Pagina, SeletorMes, Vazio } from '../components/Controles'
 import {
@@ -7,6 +7,7 @@ import {
   criarLancamentoManual,
   criarRegraEAplicar,
   excluirLancamento,
+  excluirLancamentos,
   useCategorias,
   useFixas,
   useLancamentosDoMes,
@@ -25,6 +26,9 @@ export function Lancamentos() {
   const [mes, setMes] = useState(mesAtual(cal))
   const [aberto, setAberto] = useState<Lancamento | null>(null)
   const [novo, setNovo] = useState(false)
+  // Modo de seleção (excluir vários): null = desligado.
+  const [selecao, setSelecao] = useState<Set<string> | null>(null)
+  const [excluindo, setExcluindo] = useState(false)
 
   const pendentes = useNaoClassificados(uid)
   const doMes = useLancamentosDoMes(uid, mes, cal)
@@ -37,6 +41,34 @@ export function Lancamentos() {
   const nomes = new Map([...(categorias ?? []).map((c) => [c.id, c.nome] as const), ...(fixas ?? []).map((f) => [f.id, f.nome] as const)])
   const qtdPendentes = (pendentes ?? []).length
 
+  const alternar = (id: string) =>
+    setSelecao((s) => {
+      const n = new Set(s)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+  const visiveis = filtrada ?? []
+  const todosMarcados = !!selecao && visiveis.length > 0 && visiveis.every((l) => selecao.has(l.id))
+  const excluirSelecionados = async () => {
+    if (!selecao?.size) return
+    const n = selecao.size
+    if (!window.confirm(`Excluir ${n} lançamento${n === 1 ? '' : 's'}? Reimportar o extrato não os traz de volta.`)) return
+    setExcluindo(true)
+    try {
+      await excluirLancamentos(uid, [...selecao])
+      setSelecao(null)
+    } catch {
+      window.alert('Não foi possível excluir agora. Tente de novo.')
+    } finally {
+      setExcluindo(false)
+    }
+  }
+  const mudarAba = (a: 'pendentes' | 'mes') => {
+    setAba(a)
+    setSelecao(null)
+  }
+
   return (
     <Pagina
       titulo="Lançamentos"
@@ -46,18 +78,44 @@ export function Lancamentos() {
         </button>
       }
     >
-      <p className="texto-secundario legenda-mae">
-        <span className="ponto-mae" aria-hidden /> Lançamentos da mãe aparecem em marrom.
-      </p>
+      <div className="linha-legenda">
+        <p className="texto-secundario legenda-mae">
+          <span className="ponto-mae" aria-hidden /> Da mãe em marrom
+        </p>
+        {selecao ? (
+          <span className="acoes-selecao">
+            <button className="botao-texto" onClick={() => setSelecao(todosMarcados ? new Set() : new Set(visiveis.map((l) => l.id)))}>
+              {todosMarcados ? 'Nenhum' : 'Todos'}
+            </button>
+            <button className="botao-texto" onClick={() => setSelecao(null)}>
+              Cancelar
+            </button>
+          </span>
+        ) : (
+          visiveis.length > 0 && (
+            <button className="botao-texto" onClick={() => setSelecao(new Set())}>
+              Selecionar
+            </button>
+          )
+        )}
+      </div>
       <div className="segmentado">
-        <button className={aba === 'pendentes' ? 'ativo' : ''} onClick={() => setAba('pendentes')}>
+        <button className={aba === 'pendentes' ? 'ativo' : ''} onClick={() => mudarAba('pendentes')}>
           Para classificar{qtdPendentes > 0 ? ` (${qtdPendentes})` : ''}
         </button>
-        <button className={aba === 'mes' ? 'ativo' : ''} onClick={() => setAba('mes')}>
+        <button className={aba === 'mes' ? 'ativo' : ''} onClick={() => mudarAba('mes')}>
           Do mês
         </button>
       </div>
-      {aba === 'mes' && <SeletorMes mes={mes} aoMudar={setMes} />}
+      {aba === 'mes' && (
+        <SeletorMes
+          mes={mes}
+          aoMudar={(m) => {
+            setMes(m)
+            setSelecao(null)
+          }}
+        />
+      )}
 
       {!filtrada || !categorias || !fixas ? (
         <Carregando />
@@ -71,16 +129,26 @@ export function Lancamentos() {
           {filtrada.map((l) => (
             <ItemLista
               key={l.id}
-              Icone={l.valor > 0 ? TrendingUp : classificado(l) ? TrendingDown : CircleHelp}
-              tom={l.valor > 0 ? 'medio' : classificado(l) ? 'escuro' : 'claro'}
+              Icone={selecao ? (selecao.has(l.id) ? CircleCheck : Circle) : l.valor > 0 ? TrendingUp : classificado(l) ? TrendingDown : CircleHelp}
+              tom={selecao ? (selecao.has(l.id) ? 'escuro' : 'claro') : l.valor > 0 ? 'medio' : classificado(l) ? 'escuro' : 'claro'}
               titulo={l.descricao}
               subtitulo={diaMes(l.data)}
               meio={l.valor > 0 ? 'Entrada' : classificado(l) ? (nomes.get(l.categoriaId ?? l.fixaId ?? '') ?? 'Removida') : 'Classificar'}
               valor={formatarComSinal(l.valor)}
-              aoClicar={() => setAberto(l)}
+              aoClicar={() => (selecao ? alternar(l.id) : setAberto(l))}
               daMae={l.perfil === 'mae'}
+              selecionado={selecao?.has(l.id)}
             />
           ))}
+        </div>
+      )}
+      {selecao && <div className="espaco-barra" aria-hidden />}
+      {selecao && (
+        <div className="barra-selecao">
+          <button className="botao-perigo-cheio" disabled={selecao.size === 0 || excluindo} onClick={excluirSelecionados}>
+            <Trash2 size={18} />
+            {excluindo ? 'Excluindo…' : selecao.size ? `Excluir ${selecao.size} selecionado${selecao.size === 1 ? '' : 's'}` : 'Toque nos lançamentos para marcar'}
+          </button>
         </div>
       )}
 

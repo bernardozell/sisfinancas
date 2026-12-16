@@ -406,6 +406,74 @@ h3 {
   color: #fff;
 }
 
+.linha-legenda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acoes-selecao {
+  display: flex;
+  gap: 4px;
+}
+
+.botao-texto {
+  min-height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-primaria);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.item.selecionado {
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+}
+
+/* Barra de excluir do modo de seleção: fica acima das abas, sempre à vista. */
+.barra-selecao {
+  position: fixed;
+  z-index: 15;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--altura-abas) + env(safe-area-inset-bottom) + 12px);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.espaco-barra {
+  height: 56px; /* a barra fixa não cobre o último lançamento */
+}
+
+.botao-perigo-cheio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 999px;
+  background: var(--cor-erro);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(28 18 48 / 0.3);
+  cursor: pointer;
+}
+
+.botao-perigo-cheio:disabled {
+  opacity: 0.6;
+}
+
 .legenda-mae {
   display: flex;
   align-items: center;

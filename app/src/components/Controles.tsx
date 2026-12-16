@@ -145,6 +145,7 @@ export function ItemLista({
   valor,
   aoClicar,
   daMae = false,
+  selecionado = false,
 }: {
   Icone: LucideIcon
   tom?: 'claro' | 'medio' | 'escuro'
@@ -155,8 +156,10 @@ export function ItemLista({
   aoClicar?: () => void
   /** Lançamento da mãe: azulejo em marrom. */
   daMae?: boolean
+  /** Marcado no modo de seleção (excluir vários). */
+  selecionado?: boolean
 }) {
-  const classe = daMae ? 'item da-mae' : 'item'
+  const classe = ['item', daMae && 'da-mae', selecionado && 'selecionado'].filter(Boolean).join(' ')
   const conteudo = (
     <>
       <Azulejo Icone={Icone} tom={tom} />
@@ -169,7 +172,7 @@ export function ItemLista({
     </>
   )
   return aoClicar ? (
-    <button className={classe} onClick={aoClicar}>
+    <button className={classe} onClick={aoClicar} aria-pressed={selecionado || undefined}>
       {conteudo}
     </button>
   ) : (
