@@ -24,7 +24,7 @@ firestore.rules acesso aos dados
 | `components/Controles.tsx` | `Pagina` (faixa + folha), `SeletorPerfil`, `SeletorMes`, `ItemLista`/`Azulejo`, `Anel`, `Folha` (sheet), `Vazio`, `Carregando` |
 | `components/GraficoSemanas.tsx` | barras fixas × variáveis por semana, em SVG |
 | `components/Layout.tsx` | barra de abas, com contador de pendentes |
-| `pages/` | `Resumo`, `Lancamentos` (+ folhas de classificar e novo gasto), `Fixas`, `Importar`, `Ajustes` |
+| `pages/` | `Resumo`, `Lancamentos` (+ folhas de classificar e de novo lançamento: gasto ou entrada), `Fixas`, `Importar`, `Ajustes` |
 
 ## Rotas
 

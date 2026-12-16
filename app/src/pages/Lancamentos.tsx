@@ -39,7 +39,7 @@ export function Lancamentos() {
     <Pagina
       titulo="Lançamentos"
       acao={
-        <button className="topo-botao" aria-label="Novo lançamento" onClick={() => setNovo(true)}>
+        <button className="topo-botao" aria-label="Novo lançamento (gasto ou entrada)" onClick={() => setNovo(true)}>
           <Plus size={22} />
         </button>
       }
@@ -240,6 +240,7 @@ function ClassificarFolha({
 function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string; categorias: Categoria[]; fixas: Fixa[]; aoFechar: () => void }) {
   const { perfil: perfilGlobal } = usePerfil()
   const [perfil, setPerfil] = useState<Perfil>(perfilGlobal)
+  const [tipo, setTipo] = useState<'gasto' | 'entrada'>('gasto')
   const [descricao, setDescricao] = useState('')
   const [valorTexto, setValorTexto] = useState('')
   const [data, setData] = useState(hojeIso())
@@ -253,6 +254,12 @@ function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string
   const salvar = async () => {
     if (!centavos) return
     setSalvando(true)
+    if (tipo === 'entrada') {
+      // Entrada não é despesa: entra positiva e sem categoria nem fixa (nunca fica pendente).
+      await criarLancamentoManual(uid, { perfil, data, descricao: descricao.trim(), valor: centavos, categoriaId: null, fixaId: null })
+      aoFechar()
+      return
+    }
     let categoriaId: string | null = valor.startsWith('c:') ? valor.slice(2) : null
     if (novaCategoria.trim()) {
       categoriaId = categorias.find((c) => normalizar(c.nome) === normalizar(novaCategoria))?.id ?? (await criarCategoria(uid, novaCategoria))
@@ -269,7 +276,14 @@ function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string
   }
 
   return (
-    <Folha titulo="Novo gasto" aoFechar={aoFechar}>
+    <Folha titulo={tipo === 'entrada' ? 'Nova entrada' : 'Novo gasto'} aoFechar={aoFechar}>
+      <div className="segmentado">
+        {(['gasto', 'entrada'] as const).map((t) => (
+          <button key={t} className={tipo === t ? 'ativo' : ''} onClick={() => setTipo(t)}>
+            {t === 'gasto' ? 'Gasto' : 'Entrada'}
+          </button>
+        ))}
+      </div>
       <div className="segmentado">
         {(['eu', 'mae'] as const).map((p) => (
           <button key={p} className={perfil === p ? 'ativo' : ''} onClick={() => setPerfil(p)}>
@@ -277,12 +291,14 @@ function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string
           </button>
         ))}
       </div>
-      <input className="campo" placeholder="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
+      <input className="campo" placeholder={tipo === 'entrada' ? 'Descrição (ex.: Salário)' : 'Descrição'} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
       <div className="duas-colunas">
         <input className="campo" inputMode="decimal" placeholder="Valor (R$)" value={valorTexto} onChange={(e) => setValorTexto(e.target.value)} />
         <input className="campo" type="date" value={data} onChange={(e) => setData(e.target.value)} />
       </div>
-      <EscolhaDestino categorias={categorias} fixas={fixas} perfil={perfil} valor={valor} aoMudar={setValor} novaCategoria={novaCategoria} aoNovaCategoria={setNovaCategoria} />
+      {tipo === 'gasto' && (
+        <EscolhaDestino categorias={categorias} fixas={fixas} perfil={perfil} valor={valor} aoMudar={setValor} novaCategoria={novaCategoria} aoNovaCategoria={setNovaCategoria} />
+      )}
       <button className="botao-primario" disabled={!ok || salvando} onClick={salvar}>
         Salvar
       </button>
