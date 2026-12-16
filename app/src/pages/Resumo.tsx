@@ -31,7 +31,7 @@ export function Resumo() {
 
   const doMes = lancamentos && doPerfil(lancamentos, perfil)
   const r = doMes && categorias && fixas ? resumirMes(doMes, categorias, doPerfil(fixas, perfil)) : null
-  const aClassificar = doPerfil(pendentes ?? [], perfil).length
+  const aClassificar = (pendentes ?? []).length // seus e da mãe: a aba Lançamentos mostra os dois
   const primeiroNome = auth.currentUser?.displayName?.split(' ')[0]
 
   const pagas = r ? r.fixas.filter((f) => f.quitada).length : 0

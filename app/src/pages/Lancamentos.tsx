@@ -1,6 +1,6 @@
 import { CircleHelp, Plus, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
-import { Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPerfil, Vazio } from '../components/Controles'
+import { Carregando, Folha, ItemLista, Pagina, SeletorMes, Vazio } from '../components/Controles'
 import {
   classificarLancamento,
   criarCategoria,
@@ -12,7 +12,7 @@ import {
   useLancamentosDoMes,
   useNaoClassificados,
 } from '../dados'
-import { classificado, doPerfil, sugerirPadrao, type Categoria, type Fixa, type Lancamento, type Perfil } from '../financas'
+import { classificado, sugerirPadrao, type Categoria, type Fixa, type Lancamento, type Perfil } from '../financas'
 import { diaMes, formatarComSinal, formatarReais, hojeIso, lerReais, mesAtual, normalizar } from '../formatacao'
 import { usePerfil } from '../perfil'
 import { useUid } from '../useAuth'
@@ -20,7 +20,6 @@ import { useCiclo } from '../useCiclo'
 
 export function Lancamentos() {
   const uid = useUid()
-  const { perfil } = usePerfil()
   const [aba, setAba] = useState<'pendentes' | 'mes'>('pendentes')
   const { cal } = useCiclo()
   const [mes, setMes] = useState(mesAtual(cal))
@@ -33,9 +32,10 @@ export function Lancamentos() {
   const fixas = useFixas(uid)
 
   const lista = aba === 'pendentes' ? pendentes : doMes
-  const filtrada = lista && doPerfil(lista, perfil)
+  // Seus e da mãe na mesma lista: os dela aparecem em marrom (ItemLista daMae).
+  const filtrada = lista
   const nomes = new Map([...(categorias ?? []).map((c) => [c.id, c.nome] as const), ...(fixas ?? []).map((f) => [f.id, f.nome] as const)])
-  const qtdPendentes = doPerfil(pendentes ?? [], perfil).length
+  const qtdPendentes = (pendentes ?? []).length
 
   return (
     <Pagina
@@ -46,7 +46,9 @@ export function Lancamentos() {
         </button>
       }
     >
-      <SeletorPerfil />
+      <p className="texto-secundario legenda-mae">
+        <span className="ponto-mae" aria-hidden /> Lançamentos da mãe aparecem em marrom.
+      </p>
       <div className="segmentado">
         <button className={aba === 'pendentes' ? 'ativo' : ''} onClick={() => setAba('pendentes')}>
           Para classificar{qtdPendentes > 0 ? ` (${qtdPendentes})` : ''}
