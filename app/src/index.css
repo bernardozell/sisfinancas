@@ -178,16 +178,28 @@ h3 {
   margin-top: 4px;
 }
 
-.metricas > div {
+.metricas > * {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 0 16px;
 }
 
-.metricas > div:first-child {
+.metricas > :first-child {
   padding-left: 0;
   border-right: 1px solid rgb(255 255 255 / 0.35);
+}
+
+/* "Entradas" é tocável (abre a lista), mas tem a mesma cara de um texto da faixa. */
+.metricas > button {
+  align-items: flex-start;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .metrica-rotulo {

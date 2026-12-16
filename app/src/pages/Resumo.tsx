@@ -26,7 +26,7 @@ export function Resumo() {
   const fixas = useFixas(uid)
   const pendentes = useNaoClassificados(uid)
   // Linha do resumo aberta (categoria ou fixa) e lançamento aberto para reclassificar.
-  const [detalhe, setDetalhe] = useState<{ titulo: string; categoriaId?: string; fixaId?: string } | null>(null)
+  const [detalhe, setDetalhe] = useState<{ titulo: string; categoriaId?: string; fixaId?: string; entradas?: boolean } | null>(null)
   const [aberto, setAberto] = useState<Lancamento | null>(null)
 
   const doMes = lancamentos && doPerfil(lancamentos, perfil)
@@ -53,12 +53,12 @@ export function Resumo() {
       </div>
       <SeletorMes mes={mes} aoMudar={setMes} naFaixa />
       <div className="metricas">
-        <div>
+        <button type="button" aria-label="Ver as entradas do mês" onClick={() => setDetalhe({ titulo: 'Entradas', entradas: true })}>
           <span className="metrica-rotulo">
-            <TrendingUp size={14} /> Entradas
+            <TrendingUp size={14} /> Entradas <ChevronRight size={14} aria-hidden />
           </span>
           <strong>{r ? formatarReais(r.entradas) : '—'}</strong>
-        </div>
+        </button>
         <div>
           <span className="metrica-rotulo">
             <TrendingDown size={14} /> Despesa total
@@ -159,7 +159,7 @@ export function Resumo() {
       {detalhe && doMes && (
         <DetalheFolha
           titulo={`${detalhe.titulo} · ${nomeDoMes(mes)}`}
-          lancamentos={saidasDoDestino(doMes, detalhe)}
+          lancamentos={detalhe.entradas ? doMes.filter((l) => l.valor > 0).sort((a, b) => b.valor - a.valor) : saidasDoDestino(doMes, detalhe)}
           aoAbrir={setAberto}
           aoFechar={() => setDetalhe(null)}
         />
@@ -183,19 +183,19 @@ function DetalheFolha({
   aoAbrir: (l: Lancamento) => void
   aoFechar: () => void
 }) {
-  const total = -lancamentos.reduce((s, l) => s + l.valor, 0)
+  const total = lancamentos.reduce((s, l) => s + l.valor, 0)
   return (
     <Folha titulo={titulo} aoFechar={aoFechar}>
       <p className="texto-secundario">
         {lancamentos.length === 0
           ? 'Nenhum lançamento neste mês.'
-          : `${lancamentos.length} lançamento${lancamentos.length === 1 ? '' : 's'} · -${formatarReais(total)}. Toque num deles para reclassificar.`}
+          : `${lancamentos.length} lançamento${lancamentos.length === 1 ? '' : 's'} · ${formatarComSinal(total)}. Toque num deles para ver ou reclassificar.`}
       </p>
       <div className="lista">
         {lancamentos.map((l) => (
           <ItemLista
             key={l.id}
-            Icone={classificado(l) ? TrendingDown : CircleHelp}
+            Icone={l.valor > 0 ? TrendingUp : classificado(l) ? TrendingDown : CircleHelp}
             tom="escuro"
             titulo={l.descricao}
             subtitulo={diaMes(l.data)}
