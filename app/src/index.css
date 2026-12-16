@@ -668,7 +668,12 @@ h3 {
 }
 
 .rotulo-campo .campo {
+  display: block;
+  width: 100%;
   min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
   padding-inline: 12px;
   font-size: 15px;
 }
@@ -908,6 +913,7 @@ button:disabled {
 }
 
 .folha {
+  color: var(--cor-texto);
   display: flex;
   flex-direction: column;
   gap: 12px;

@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { NOME_PERFIL, type FiltroPerfil } from '../financas'
 import { mesAtual, nomeDoMes, periodoDoMes, rotuloDoPeriodo, somarMeses } from '../formatacao'
 import { useCiclo } from '../useCiclo'
@@ -179,14 +180,16 @@ export function Folha({ titulo, aoFechar, children }: { titulo: string; aoFechar
     document.addEventListener('keydown', tecla)
     return () => document.removeEventListener('keydown', tecla)
   }, [aoFechar])
-  return (
+  // Portal no <body>: a folha não herda cor nem posição de onde foi aberta (ex.: a faixa roxa do topo).
+  return createPortal(
     <div className="folha-fundo" onClick={aoFechar}>
       <div className="folha" role="dialog" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
         <span className="folha-alca" aria-hidden />
         <h2>{titulo}</h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
