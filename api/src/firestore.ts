@@ -84,8 +84,8 @@ export function repositorioDoUsuario(uid: string): Repositorio {
       const d = await col('lancamentos').doc(id).get()
       return d.exists ? paraLancamento(d.id, d.data()!) : null
     },
-    async classificar(id, destino) {
-      await col('lancamentos').doc(id).update({ categoriaId: destino.categoriaId, fixaId: destino.fixaId })
+    async classificar(id, destino, perfil) {
+      await col('lancamentos').doc(id).update({ categoriaId: destino.categoriaId, fixaId: destino.fixaId, ...(perfil ? { perfil } : {}) })
     },
     async criarCategoria(nome): Promise<Categoria> {
       const ref = await col('categorias').add({ nome, criadoEm: FieldValue.serverTimestamp() })

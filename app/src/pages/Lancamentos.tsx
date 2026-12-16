@@ -12,7 +12,7 @@ import {
   useLancamentosDoMes,
   useNaoClassificados,
 } from '../dados'
-import { classificado, doPerfil, NOME_PERFIL, sugerirPadrao, type Categoria, type Fixa, type Lancamento, type Perfil } from '../financas'
+import { classificado, doPerfil, sugerirPadrao, type Categoria, type Fixa, type Lancamento, type Perfil } from '../financas'
 import { diaMes, formatarComSinal, formatarReais, hojeIso, lerReais, mesAtual, normalizar } from '../formatacao'
 import { usePerfil } from '../perfil'
 import { useUid } from '../useAuth'
@@ -157,6 +157,7 @@ function ClassificarFolha({
 }) {
   const atual = lancamento.categoriaId ? `c:${lancamento.categoriaId}` : lancamento.fixaId ? `f:${lancamento.fixaId}` : ''
   const [valor, setValor] = useState(atual)
+  const [daMae, setDaMae] = useState(lancamento.perfil === 'mae')
   const [novaCategoria, setNovaCategoria] = useState('')
   const [lembrar, setLembrar] = useState(!atual)
   const [padrao, setPadrao] = useState(sugerirPadrao(lancamento.descricao))
@@ -177,7 +178,7 @@ function ClassificarFolha({
         categoriaId = existente?.id ?? (await criarCategoria(uid, novaCategoria))
       }
       const destino = { categoriaId, fixaId }
-      await classificarLancamento(uid, lancamento.id, destino)
+      await classificarLancamento(uid, lancamento.id, { ...destino, perfil: daMae ? 'mae' : 'eu' })
       if (lembrar) await criarRegraEAplicar(uid, padrao, destino, pendentes.filter((p) => p.id !== lancamento.id))
       aoFechar()
     } catch {
@@ -197,13 +198,13 @@ function ClassificarFolha({
       <div className="resumo-lancamento">
         <strong>{lancamento.descricao}</strong>
         <span className="texto-secundario">
-          {diaMes(lancamento.data)} · {NOME_PERFIL[lancamento.perfil]} · {formatarReais(Math.abs(lancamento.valor))}
+          {diaMes(lancamento.data)} · {formatarReais(Math.abs(lancamento.valor))}
         </span>
       </div>
       <EscolhaDestino
         categorias={categorias}
         fixas={fixas}
-        perfil={lancamento.perfil}
+        perfil={daMae ? 'mae' : 'eu'}
         valor={valor}
         aoMudar={(v) => {
           setValor(v)
@@ -212,6 +213,17 @@ function ClassificarFolha({
         novaCategoria={novaCategoria}
         aoNovaCategoria={setNovaCategoria}
       />
+      <label className="opcao">
+        <input
+          type="checkbox"
+          checked={daMae}
+          onChange={(e) => {
+            setDaMae(e.target.checked)
+            if (valor.startsWith('f:')) setValor('') // a fixa escolhida pode ser do outro perfil
+          }}
+        />
+        Despesa da mãe
+      </label>
       <label className="opcao">
         <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
         Lembrar para os próximos lançamentos
@@ -239,7 +251,8 @@ function ClassificarFolha({
 
 function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string; categorias: Categoria[]; fixas: Fixa[]; aoFechar: () => void }) {
   const { perfil: perfilGlobal } = usePerfil()
-  const [perfil, setPerfil] = useState<Perfil>(perfilGlobal)
+  const [daMae, setDaMae] = useState(perfilGlobal === 'mae')
+  const perfil: Perfil = daMae ? 'mae' : 'eu'
   const [tipo, setTipo] = useState<'gasto' | 'entrada'>('gasto')
   const [descricao, setDescricao] = useState('')
   const [valorTexto, setValorTexto] = useState('')
@@ -284,13 +297,17 @@ function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string
           </button>
         ))}
       </div>
-      <div className="segmentado">
-        {(['eu', 'mae'] as const).map((p) => (
-          <button key={p} className={perfil === p ? 'ativo' : ''} onClick={() => setPerfil(p)}>
-            {NOME_PERFIL[p]}
-          </button>
-        ))}
-      </div>
+      <label className="opcao">
+        <input
+          type="checkbox"
+          checked={daMae}
+          onChange={(e) => {
+            setDaMae(e.target.checked)
+            if (valor.startsWith('f:')) setValor('')
+          }}
+        />
+        {tipo === 'entrada' ? 'Entrada da mãe' : 'Despesa da mãe'}
+      </label>
       <input className="campo" placeholder={tipo === 'entrada' ? 'Descrição (ex.: Salário)' : 'Descrição'} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
       <div className="duas-colunas">
         <input className="campo" inputMode="decimal" placeholder="Valor (R$)" value={valorTexto} onChange={(e) => setValorTexto(e.target.value)} />

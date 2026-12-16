@@ -15,7 +15,8 @@ export interface Repositorio {
   doMes(mes: string, perfil?: Perfil): Promise<Lancamento[]>
   naoClassificados(perfil: Perfil | undefined, limite: number): Promise<Lancamento[]>
   obter(id: string): Promise<Lancamento | null>
-  classificar(id: string, destino: { categoriaId: string | null; fixaId: string | null }): Promise<void>
+  /** `perfil` só muda quando informado (a marca "despesa da mãe"). */
+  classificar(id: string, destino: { categoriaId: string | null; fixaId: string | null }, perfil?: Perfil): Promise<void>
   criarCategoria(nome: string): Promise<Categoria>
   criarRegra(regra: Omit<Regra, 'id'>): Promise<Regra>
 }

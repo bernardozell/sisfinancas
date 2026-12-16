@@ -116,7 +116,7 @@ export const excluirRegra = (uid: string, id: string) => deleteDoc(doc(col(uid, 
 
 export type Destino = { categoriaId: string | null; fixaId: string | null }
 
-export const classificarLancamento = (uid: string, id: string, d: Destino) => updateDoc(doc(col(uid, 'lancamentos'), id), d)
+export const classificarLancamento = (uid: string, id: string, d: Destino & { perfil?: Perfil }) => updateDoc(doc(col(uid, 'lancamentos'), id), d)
 
 /** Cria a regra e já aplica aos lançamentos sem classificação que combinam; devolve quantos foram. */
 export async function criarRegraEAplicar(uid: string, padrao: string, destino: Destino, pendentes: Lancamento[]) {

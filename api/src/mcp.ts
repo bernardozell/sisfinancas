@@ -21,10 +21,11 @@ export function criarServidorMcp(repo: Repositorio) {
     'importar_extrato',
     {
       description:
-        'Importa um extrato bancário (conteúdo de um arquivo OFX ou CSV, como texto) para um perfil. ' +
+        'Importa um extrato bancário (conteúdo de um arquivo OFX ou CSV, como texto). Tudo entra como do próprio usuário (perfil "eu"): ' +
+        'as compras da mãe também saem do cartão dele e são marcadas depois, em classificar_lancamento (mae: true). ' +
         'Lançamentos já importados antes são ignorados. Os novos passam pelas regras de classificação; ' +
         'o que nenhuma regra reconhece fica sem classificação (use listar_nao_classificados).',
-      inputSchema: { perfil, conteudo: z.string().min(1).describe('Texto completo do arquivo OFX ou CSV') },
+      inputSchema: { perfil: perfil.default('eu'), conteudo: z.string().min(1).describe('Texto completo do arquivo OFX ou CSV') },
     },
     async ({ perfil: p, conteudo }) => {
       try {
@@ -76,11 +77,12 @@ export function criarServidorMcp(repo: Repositorio) {
         id: z.string(),
         categoria: z.string().optional().describe('Nome de uma categoria existente'),
         fixa: z.string().optional().describe('Nome de uma despesa fixa existente'),
+        mae: z.boolean().optional().describe('true = despesa da mãe (paga no cartão do usuário); false = do usuário. Omitido: não muda.'),
         criar_regra: z.boolean().default(false),
         padrao: z.string().optional().describe('Trecho da descrição para a regra (padrão: a descrição inteira)'),
       },
     },
-    async ({ id, categoria, fixa, criar_regra, padrao }) => {
+    async ({ id, categoria, fixa, mae, criar_regra, padrao }) => {
       if (!!categoria === !!fixa) return erro('Informe categoria ou fixa (apenas uma).')
       const lancamento = await repo.obter(id)
       if (!lancamento) return erro('Lançamento não encontrado.')
@@ -96,7 +98,7 @@ export function criarServidorMcp(repo: Repositorio) {
         if (!achada) return erro(`Despesa fixa "${fixa}" não existe.`)
         fixaId = achada.id
       }
-      await repo.classificar(id, { categoriaId, fixaId })
+      await repo.classificar(id, { categoriaId, fixaId }, mae === undefined ? undefined : mae ? 'mae' : 'eu')
 
       let aplicadas = 0
       if (criar_regra) {

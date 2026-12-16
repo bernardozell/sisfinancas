@@ -8,6 +8,8 @@ Trocar a planilha de despesas por um app que faça o trabalho repetitivo: **traz
 
 Dois perfis no mesmo app, **Minhas** (`eu`) e **Mãe** (`mae`), **sob um único login** (o do desenvolvedor, que cuida das contas dos dois). Cada fixa e lançamento pertence a um perfil; um seletor "Minhas | Mãe" no topo das telas troca de perfil, e a escolha fica lembrada no aparelho. **Categorias** e **regras** são compartilhadas. Não há visão combinada nem login da mãe (decisão de 2026-12-14).
 
+**Como o perfil é atribuído:** as compras dos dois saem do cartão do desenvolvedor, então **toda importação entra como `eu`**. A compra da mãe é marcada depois com o checkbox **Despesa da mãe**, ao classificar ou ao criar um lançamento à mão (no MCP: `mae: true` em `classificar_lancamento`). Marcar move o lançamento para o perfil Mãe; desmarcar devolve para Minhas. Não existe "Todas": o seletor Minhas/Mãe é só um filtro de visualização.
+
 ## Conceitos
 
 - **Lançamento:** uma linha do extrato (ou digitada). Valor em centavos, negativo = saída. Entrada (positivo) não é despesa e nunca fica "pendente".

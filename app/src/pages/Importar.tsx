@@ -2,13 +2,9 @@ import { CheckCircle2, FileUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErroApi, importarExtrato, type ResultadoImportacao } from '../api'
-import { Pagina, SeletorPerfil } from '../components/Controles'
-import type { Perfil } from '../financas'
-import { usePerfil } from '../perfil'
+import { Pagina } from '../components/Controles'
 
 export function Importar() {
-  const { perfil } = usePerfil()
-  const perfilAlvo: Perfil = perfil
   const entrada = useRef<HTMLInputElement>(null)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
@@ -20,7 +16,7 @@ export function Importar() {
     setErro('')
     setResultado(null)
     try {
-      setResultado(await importarExtrato(perfilAlvo, arquivo))
+      setResultado(await importarExtrato('eu', arquivo))
     } catch (e) {
       setErro(e instanceof ErroApi ? e.message : 'Não foi possível importar o extrato.')
     } finally {
@@ -31,10 +27,9 @@ export function Importar() {
 
   return (
     <Pagina titulo="Importar extrato">
-      <SeletorPerfil />
       <p className="texto-secundario">
         Exporte o extrato (ou a fatura) no app do banco em <strong>OFX</strong> ou <strong>CSV</strong> e envie aqui. O que já foi importado
-        antes é ignorado, então pode enviar períodos que se sobrepõem.
+        antes é ignorado, então pode enviar períodos que se sobrepõem. Tudo entra no seu nome: marque <strong>Despesa da mãe</strong> ao classificar as compras dela.
       </p>
 
       <input ref={entrada} type="file" accept=".ofx,.csv,.txt,text/csv" hidden onChange={(e) => aoEscolher(e.target.files?.[0])} />

@@ -15,7 +15,7 @@ firestore.rules acesso aos dados
 |---|---|
 | `main.tsx`, `App.tsx` | entrada e rotas; login → `Login`, sem acesso → `SemAcesso` |
 | `auth.tsx`, `useAuth.ts`, `firebase.ts` | login Google; checagem de acesso lendo `usuarios/{uid}` |
-| `perfil.tsx` | perfil em foco (Minhas/Mãe), guardado no aparelho |
+| `perfil.tsx` | perfil em foco (Minhas/Mãe), guardado no aparelho; é só filtro de visualização (a importação sempre grava `eu`; o checkbox "Despesa da mãe" muda o `perfil` do lançamento) |
 | `financas.ts` | tipos e regras puras: resumo do mês, achar regra, modelo da planilha (com `financas.test.ts`) |
 | `formatacao.ts` | reais, meses, normalização de texto (puro) |
 | `dados.ts` | hooks de leitura (Firestore em tempo real) e gravações |
