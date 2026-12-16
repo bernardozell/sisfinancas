@@ -50,13 +50,24 @@ export function repositorioDoUsuario(uid: string): Repositorio {
       }))
     },
     async existentes(ids) {
-      const achados = new Set<string>()
-      for (let i = 0; i < ids.length; i += 300) {
-        const refs = ids.slice(i, i + 300).map((id) => col('lancamentos').doc(id))
-        const docs = await db.getAll(...refs)
-        for (const d of docs) if (d.exists) achados.add(d.id)
+      const achados = new Map<string, string | null>()
+      for (let i = 0; i < ids.length; i += 150) {
+        const parte = ids.slice(i, i + 150)
+        const docs = await db.getAll(...parte.map((id) => col('lancamentos').doc(id)), ...parte.map((id) => col('excluidos').doc(id)))
+        for (const d of docs) {
+          if (!d.exists) continue
+          if (d.ref.parent.id === 'excluidos') achados.set(d.id, null)
+          else if (!achados.has(d.id)) achados.set(d.id, d.get('descricao') ?? '')
+        }
       }
       return achados
+    },
+    async atualizarDescricoes(mudancas) {
+      for (let i = 0; i < mudancas.length; i += 400) {
+        const lote = db.batch()
+        for (const { id, descricao } of mudancas.slice(i, i + 400)) lote.update(col('lancamentos').doc(id), { descricao })
+        await lote.commit()
+      }
     },
     async gravar(lancamentos) {
       for (let i = 0; i < lancamentos.length; i += 400) {

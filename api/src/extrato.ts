@@ -68,6 +68,20 @@ function valida(a: string, m: string, d: string): string | null {
 
 // ---------------------------------------------------------------- OFX
 
+/** Junta textos de colunas diferentes (ex.: "PIX ENVIADO" + nome do beneficiário), sem repetir o que um já contém. */
+export function juntarDescricao(partes: (string | undefined)[]): string {
+  const limpas: string[] = []
+  for (const p of partes) {
+    const t = (p ?? '').replace(/\s+/g, ' ').trim()
+    if (!t) continue
+    const n = sem(t)
+    if (limpas.some((x) => sem(x).includes(n))) continue
+    for (let i = limpas.length - 1; i >= 0; i--) if (n.includes(sem(limpas[i]))) limpas.splice(i, 1)
+    limpas.push(t)
+  }
+  return limpas.join(' - ') || 'Sem descrição'
+}
+
 function tag(bloco: string, nome: string): string | undefined {
   // OFX 1.x não fecha as tags (<MEMO>texto\n); OFX 2.x fecha (<MEMO>texto</MEMO>).
   const m = bloco.match(new RegExp(`<${nome}>([^<\\r\\n]*)`, 'i'))
@@ -81,8 +95,9 @@ export function lerOfx(texto: string): Movimento[] {
     const data = lerData(tag(bloco, 'DTPOSTED') ?? '')
     const valor = lerValor((tag(bloco, 'TRNAMT') ?? '').replace(',', '.'))
     if (!data || valor === null) continue
-    const descricao = [tag(bloco, 'MEMO'), tag(bloco, 'NAME')].find((t) => t) ?? 'Sem descrição'
-    movimentos.push({ data, descricao: descricao.replace(/\s+/g, ' '), valor, idExterno: tag(bloco, 'FITID') || undefined })
+    // Muitos bancos põem o tipo num campo e o beneficiário do Pix no outro: os dois entram.
+    const descricao = juntarDescricao([tag(bloco, 'MEMO'), tag(bloco, 'NAME')])
+    movimentos.push({ data, descricao, valor, idExterno: tag(bloco, 'FITID') || undefined })
   }
   return movimentos
 }
@@ -148,6 +163,8 @@ export function lerCsvExtrato(texto: string): Movimento[] {
   const iDebito = col('debito', 'saida')
   const iCredito = col('credito', 'entrada')
   const iId = col('identificador', 'id', 'documento')
+  // Coluna própria com o nome de quem recebeu/enviou (alguns bancos separam do histórico).
+  const iNome = col('favorecido', 'beneficiario', 'destinatario', 'recebedor', 'remetente', 'pagador', 'contraparte', 'nome')
   if (iDesc < 0 || (iValor < 0 && iDebito < 0 && iCredito < 0)) {
     throw new ExtratoInvalido('Não achei as colunas de descrição e valor no CSV')
   }
@@ -169,7 +186,7 @@ export function lerCsvExtrato(texto: string): Movimento[] {
       else if (cre) valor = Math.abs(cre)
     }
     if (valor === null || valor === 0) continue
-    const descricao = (l[iDesc] ?? '').replace(/\s+/g, ' ').trim() || 'Sem descrição'
+    const descricao = juntarDescricao([l[iDesc], iNome >= 0 && iNome !== iDesc ? l[iNome] : undefined])
     const id = iId >= 0 ? (l[iId] ?? '').trim() : ''
     movimentos.push({ data, descricao, valor, idExterno: id || undefined })
   }

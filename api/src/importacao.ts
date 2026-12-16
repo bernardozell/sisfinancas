@@ -6,6 +6,7 @@ export type ResultadoImportacao = {
   lidos: number
   novos: number
   duplicados: number
+  descricoesAtualizadas: number // já existiam, mas agora com o nome do beneficiário
   entradasIgnoradas: number // créditos do extrato: entradas só são lançadas à mão
   classificados: number // novos que já entraram classificados por uma regra
   naoClassificados: number // novos à espera de classificação
@@ -25,8 +26,13 @@ export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: 
   const [existentes, regras] = await Promise.all([repo.existentes(ids), repo.regras()])
 
   const novos: Lancamento[] = []
+  const atualizadas: { id: string; descricao: string }[] = []
   movimentos.forEach((m, i) => {
-    if (existentes.has(ids[i])) return
+    if (existentes.has(ids[i])) {
+      const atual = existentes.get(ids[i])
+      if (atual != null && atual !== m.descricao) atualizadas.push({ id: ids[i], descricao: m.descricao })
+      return
+    }
     const regra = acharRegra(m.descricao, perfil, regras)
     novos.push({
       id: ids[i],
@@ -40,6 +46,7 @@ export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: 
     })
   })
   await repo.gravar(novos)
+  await repo.atualizarDescricoes(atualizadas)
 
   const classificados = novos.filter((l) => l.categoriaId || l.fixaId).length
   const datas = lidos.map((m) => m.data).sort()
@@ -47,6 +54,7 @@ export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: 
     lidos: lidos.length,
     novos: novos.length,
     duplicados: movimentos.length - novos.length,
+    descricoesAtualizadas: atualizadas.length,
     entradasIgnoradas: lidos.length - movimentos.length,
     classificados,
     naoClassificados: novos.length - classificados,

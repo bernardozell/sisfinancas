@@ -8,6 +8,7 @@ export type ResultadoImportacao = {
   lidos: number
   novos: number
   entradasIgnoradas?: number
+  descricoesAtualizadas?: number
   duplicados: number
   classificados: number
   naoClassificados: number

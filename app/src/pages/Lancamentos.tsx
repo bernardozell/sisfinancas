@@ -1,4 +1,4 @@
-import { CircleHelp, Plus, TrendingDown, TrendingUp } from 'lucide-react'
+import { CircleHelp, Plus, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPerfil, Vazio } from '../components/Controles'
 import {
@@ -247,7 +247,7 @@ export function ClassificarFolha({
         Salvar
       </button>
       <button className="botao-perigo" onClick={excluir}>
-        Excluir lançamento
+        <Trash2 size={18} /> Excluir lançamento
       </button>
     </Folha>
   )

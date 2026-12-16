@@ -137,4 +137,10 @@ export async function criarLancamentoManual(uid: string, l: { perfil: Perfil; da
   await addDoc(col(uid, 'lancamentos'), { ...l, origem: 'manual', criadoEm: serverTimestamp() })
 }
 
-export const excluirLancamento = (uid: string, id: string) => deleteDoc(doc(col(uid, 'lancamentos'), id))
+/** Exclui o lançamento e deixa uma marca em `excluidos/{id}`: reimportar o mesmo extrato não o traz de volta. */
+export async function excluirLancamento(uid: string, id: string) {
+  const lote = writeBatch(db)
+  lote.delete(doc(col(uid, 'lancamentos'), id))
+  lote.set(doc(col(uid, 'excluidos'), id), { em: serverTimestamp() })
+  await lote.commit()
+}

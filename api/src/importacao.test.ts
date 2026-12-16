@@ -6,12 +6,21 @@ import type { Repositorio } from './repositorio.ts'
 
 function repoEmMemoria(regras: Regra[]) {
   const guardados = new Map<string, Lancamento>()
+  const excluidos = new Set<string>()
   const repo = {
     regras: async () => regras,
-    existentes: async (ids: string[]) => new Set(ids.filter((id) => guardados.has(id))),
+    existentes: async (ids: string[]) => {
+      const achados = new Map<string, string | null>()
+      for (const id of ids) {
+        if (excluidos.has(id)) achados.set(id, null)
+        else if (guardados.has(id)) achados.set(id, guardados.get(id)!.descricao)
+      }
+      return achados
+    },
+    atualizarDescricoes: async (ms: { id: string; descricao: string }[]) => ms.forEach((m) => (guardados.get(m.id)!.descricao = m.descricao)),
     gravar: async (ls: Lancamento[]) => ls.forEach((l) => guardados.set(l.id, l)),
   } as unknown as Repositorio
-  return { repo, guardados }
+  return { repo, guardados, excluidos }
 }
 
 const CSV = 'Data,Valor,Identificador,Descrição\n05/03/2026,-42.50,a,IFOOD *PEDIDO\n06/03/2026,-10.00,b,Loja qualquer\n07/03/2026,5000.00,c,PIX RECEBIDO\n'
@@ -33,4 +42,19 @@ test('importa só saídas, classifica por regra e ignora o que já foi importado
   assert.equal(segunda.novos, 0)
   assert.equal(segunda.duplicados, 2)
   assert.equal(guardados.size, 2)
+})
+
+test('lançamento excluído não volta ao reimportar; reimportar completa a descrição', async () => {
+  const { repo, guardados, excluidos } = repoEmMemoria([])
+  await importarExtrato(repo, 'eu', new TextEncoder().encode(CSV))
+  const loja = [...guardados.values()].find((l) => l.descricao === 'Loja qualquer')!
+  guardados.delete(loja.id)
+  excluidos.add(loja.id)
+
+  const comNome = 'Data,Valor,Identificador,Descrição,Favorecido\n05/03/2026,-42.50,a,PIX ENVIADO,Fulano de Tal\n06/03/2026,-10.00,b,Loja qualquer,\n'
+  const r = await importarExtrato(repo, 'eu', new TextEncoder().encode(comNome))
+  assert.equal(r.novos, 0)
+  assert.equal(r.descricoesAtualizadas, 1)
+  assert.equal(guardados.size, 1)
+  assert.equal([...guardados.values()][0].descricao, 'PIX ENVIADO - Fulano de Tal')
 })

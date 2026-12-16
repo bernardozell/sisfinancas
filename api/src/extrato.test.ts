@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { acharRegra, idsDosMovimentos, normalizar, type Regra } from './dominio.ts'
-import { ExtratoInvalido, lerData, lerExtrato, lerValor } from './extrato.ts'
+import { ExtratoInvalido, juntarDescricao, lerData, lerExtrato, lerValor } from './extrato.ts'
 
 const bytes = (t: string) => new TextEncoder().encode(t)
 
@@ -78,4 +78,11 @@ test('ids estáveis; lançamentos idênticos no mesmo dia continuam distintos', 
   assert.notEqual(a[0], a[1])
   assert.deepEqual(idsDosMovimentos('eu', [m, m]), a)
   assert.notEqual(idsDosMovimentos('mae', [m])[0], a[0])
+})
+
+test('beneficiário do Pix: OFX junta MEMO e NAME sem repetir', () => {
+  assert.equal(juntarDescricao(['PIX ENVIADO', 'FULANO DE TAL']), 'PIX ENVIADO - FULANO DE TAL')
+  assert.equal(juntarDescricao(['PIX ENVIADO FULANO', 'Fulano']), 'PIX ENVIADO FULANO')
+  assert.equal(juntarDescricao(['Pix', 'PIX AGENDADO FULANO']), 'PIX AGENDADO FULANO')
+  assert.equal(juntarDescricao([undefined, '  ']), 'Sem descrição')
 })
