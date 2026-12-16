@@ -97,7 +97,8 @@ export function lerOfx(texto: string): Movimento[] {
     if (!data || valor === null) continue
     // Muitos bancos põem o tipo num campo e o beneficiário do Pix no outro: os dois entram.
     const descricao = juntarDescricao([tag(bloco, 'MEMO'), tag(bloco, 'NAME')])
-    movimentos.push({ data, descricao, valor, idExterno: tag(bloco, 'FITID') || undefined })
+    const chave = ([tag(bloco, 'MEMO'), tag(bloco, 'NAME')].find((t) => t) ?? 'Sem descrição').replace(/\s+/g, ' ')
+    movimentos.push({ data, descricao, chave, valor, idExterno: tag(bloco, 'FITID') || undefined })
   }
   return movimentos
 }
@@ -187,8 +188,9 @@ export function lerCsvExtrato(texto: string): Movimento[] {
     }
     if (valor === null || valor === 0) continue
     const descricao = juntarDescricao([l[iDesc], iNome >= 0 && iNome !== iDesc ? l[iNome] : undefined])
+    const chave = (l[iDesc] ?? '').replace(/\s+/g, ' ').trim() || 'Sem descrição'
     const id = iId >= 0 ? (l[iId] ?? '').trim() : ''
-    movimentos.push({ data, descricao, valor, idExterno: id || undefined })
+    movimentos.push({ data, descricao, chave, valor, idExterno: id || undefined })
   }
   return movimentos
 }

@@ -58,3 +58,12 @@ test('lançamento excluído não volta ao reimportar; reimportar completa a desc
   assert.equal(guardados.size, 1)
   assert.equal([...guardados.values()][0].descricao, 'PIX ENVIADO - Fulano de Tal')
 })
+
+test('sem identificador do banco, reimportar com o nome do beneficiário não duplica', async () => {
+  const { repo, guardados } = repoEmMemoria([])
+  await importarExtrato(repo, 'eu', new TextEncoder().encode('Data,Valor,Descrição\n05/03/2026,-42.50,PIX ENVIADO\n'))
+  const r = await importarExtrato(repo, 'eu', new TextEncoder().encode('Data,Valor,Descrição,Favorecido\n05/03/2026,-42.50,PIX ENVIADO,Fulano\n'))
+  assert.equal(r.novos, 0)
+  assert.equal(guardados.size, 1)
+  assert.equal([...guardados.values()][0].descricao, 'PIX ENVIADO - Fulano')
+})

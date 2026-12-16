@@ -27,8 +27,8 @@ test('OFX 1.x sem tags de fechamento', () => {
 <STMTTRN>\r\n<DTPOSTED>20260306\r\n<TRNAMT>1000.00\r\n<FITID>abc2\r\n<NAME>PIX RECEBIDO\r\n</STMTTRN></BANKTRANLIST></OFX>`
   const m = lerExtrato(bytes(ofx))
   assert.deepEqual(m, [
-    { data: '2026-03-05', descricao: 'IFOOD *PEDIDO', valor: -4250, idExterno: 'abc1' },
-    { data: '2026-03-06', descricao: 'PIX RECEBIDO', valor: 100000, idExterno: 'abc2' },
+    { data: '2026-03-05', descricao: 'IFOOD *PEDIDO', chave: 'IFOOD *PEDIDO', valor: -4250, idExterno: 'abc1' },
+    { data: '2026-03-06', descricao: 'PIX RECEBIDO', chave: 'PIX RECEBIDO', valor: 100000, idExterno: 'abc2' },
   ])
 })
 

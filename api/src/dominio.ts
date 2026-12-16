@@ -9,6 +9,9 @@ export type Movimento = {
   descricao: string
   valor: number
   idExterno?: string // identificador do banco (FITID no OFX, "Identificador" no CSV do Nubank)
+  /** Texto que identifica o movimento quando o banco não dá identificador: a descrição sem o nome do beneficiário,
+   *  como era lida antes de juntarmos os campos — assim reimportar não duplica o que já foi lançado. */
+  chave?: string
 }
 
 export type Regra = { id: string; padrao: string; categoriaId: string | null; fixaId: string | null; perfil: Perfil | null }
@@ -56,7 +59,7 @@ export function idsDosMovimentos(perfil: Perfil, movimentos: Movimento[]): strin
   return movimentos.map((m) => {
     const base = m.idExterno
       ? `${perfil}|id|${m.idExterno}`
-      : `${perfil}|${m.data}|${m.valor}|${normalizar(m.descricao)}`
+      : `${perfil}|${m.data}|${m.valor}|${normalizar(m.chave ?? m.descricao)}`
     const n = (vistos.get(base) ?? 0) + 1
     vistos.set(base, n)
     return createHash('sha256').update(`${base}|${n}`).digest('hex').slice(0, 32)
