@@ -23,6 +23,7 @@ export function criarServidorMcp(repo: Repositorio) {
       description:
         'Importa um extrato bancário (conteúdo de um arquivo OFX ou CSV, como texto). Tudo entra como do próprio usuário (perfil "eu"): ' +
         'as compras da mãe também saem do cartão dele e são marcadas depois, em classificar_lancamento (mae: true). ' +
+        'Só as saídas entram: créditos do extrato são ignorados, porque as entradas de dinheiro o usuário lança à mão no app. ' +
         'Lançamentos já importados antes são ignorados. Os novos passam pelas regras de classificação; ' +
         'o que nenhuma regra reconhece fica sem classificação (use listar_nao_classificados).',
       inputSchema: { perfil: perfil.default('eu'), conteudo: z.string().min(1).describe('Texto completo do arquivo OFX ou CSV') },

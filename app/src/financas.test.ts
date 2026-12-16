@@ -23,7 +23,7 @@ test('resumo do mês: fixas previstas, variáveis, não classificado e total', (
       l({ valor: -2000, categoriaId: 'acai' }),
       l({ valor: -4500, categoriaId: 'ifood' }),
       l({ valor: -700 }), // sem classificação
-      l({ valor: 500000 }), // entrada
+      l({ valor: 500000, origem: 'manual' }), // entrada
     ],
     categorias,
     fixas,
@@ -51,6 +51,11 @@ test('lançamentos de uma categoria ou fixa: só saídas, a mais recente primeir
   assert.deepEqual(acai.map((x) => x.id), ['b', 'a'])
   assert.equal(-acai.reduce((s, x) => s + x.valor, 0), resumirMes(lista, categorias, fixas).porCategoria.find((c) => c.id === 'acai')?.total)
   assert.deepEqual(saidasDoDestino(lista, { fixaId: 'cond' }).map((x) => x.id), ['e'])
+})
+
+test('entradas: só as lançadas à mão contam', () => {
+  const r = resumirMes([l({ valor: 500000, origem: 'manual' }), l({ valor: 19000000 }) /* crédito de extrato antigo */], categorias, fixas)
+  assert.equal(r.entradas, 500000)
 })
 
 test('regras: padrão contido na descrição, o mais longo vence', () => {

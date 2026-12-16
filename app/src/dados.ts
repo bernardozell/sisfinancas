@@ -51,7 +51,9 @@ export function useLancamentosDoMes(uid: string, mes: string, cal: Calendario) {
     `${uid}/lancamentos/${de}`,
     () => query(col(uid, 'lancamentos'), where('data', '>=', de), where('data', '<=', ate)),
     lerLancamento,
-  )?.sort((a, b) => b.data.localeCompare(a.data) || a.descricao.localeCompare(b.descricao))
+  )
+    ?.filter((l) => l.valor < 0 || l.origem === 'manual') // créditos de extratos antigos: entrada só vale à mão
+    .sort((a, b) => b.data.localeCompare(a.data) || a.descricao.localeCompare(b.descricao))
 }
 
 /** Todos os lançamentos sem categoria nem fixa, de qualquer mês (a "caixa de entrada" da classificação). */

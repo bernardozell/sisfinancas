@@ -20,6 +20,9 @@ export type Lancamento = {
 
 export const doPerfil = <T extends { perfil: Perfil }>(itens: T[], perfil: Perfil) => itens.filter((i) => i.perfil === perfil)
 
+/** Entrada de dinheiro: só as lançadas à mão. Créditos que vieram de extratos antigos não contam (o importador hoje os ignora). */
+export const ehEntrada = (l: Lancamento) => l.valor > 0 && l.origem === 'manual'
+
 export const classificado = (l: Lancamento) => !!(l.categoriaId || l.fixaId)
 
 export type ResumoMes = {
@@ -59,7 +62,7 @@ export function resumirMes(lancamentos: Lancamento[], categorias: Categoria[], f
     fixasPagas: fixasDoMes.reduce((s, f) => s + f.pago, 0),
     variaveis,
     naoClassificado,
-    entradas: lancamentos.filter((l) => l.valor > 0).reduce((s, l) => s + l.valor, 0),
+    entradas: lancamentos.filter(ehEntrada).reduce((s, l) => s + l.valor, 0),
     total: fixasPrevistas + variaveis,
     porCategoria: [...porCat]
       .map(([id, total]) => ({ id, nome: nomes.get(id) ?? 'Categoria removida', total }))

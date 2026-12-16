@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { Anel, Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPerfil } from '../components/Controles'
 import { useCategorias, useFixas, useLancamentosDoMes, useNaoClassificados } from '../dados'
 import { auth } from '../firebase'
-import { classificado, doPerfil, fracaoClassificada, resumirMes, saidasDoDestino, type Lancamento } from '../financas'
+import { classificado, doPerfil, ehEntrada, fracaoClassificada, resumirMes, saidasDoDestino, type Lancamento } from '../financas'
 import { diaMes, formatarComSinal, formatarReais, formatarReaisCurto, mesAtual, nomeDoMes } from '../formatacao'
 import { ClassificarFolha } from './Lancamentos'
 import { usePerfil } from '../perfil'
@@ -159,7 +159,7 @@ export function Resumo() {
       {detalhe && doMes && (
         <DetalheFolha
           titulo={`${detalhe.titulo} · ${nomeDoMes(mes)}`}
-          lancamentos={detalhe.entradas ? doMes.filter((l) => l.valor > 0).sort((a, b) => b.valor - a.valor) : saidasDoDestino(doMes, detalhe)}
+          lancamentos={detalhe.entradas ? doMes.filter(ehEntrada).sort((a, b) => b.valor - a.valor) : saidasDoDestino(doMes, detalhe)}
           aoAbrir={setAberto}
           aoFechar={() => setDetalhe(null)}
         />

@@ -14,9 +14,9 @@ function repoEmMemoria(regras: Regra[]) {
   return { repo, guardados }
 }
 
-const CSV = 'Data,Valor,Identificador,Descrição\n05/03/2026,-42.50,a,IFOOD *PEDIDO\n06/03/2026,-10.00,b,Loja qualquer\n'
+const CSV = 'Data,Valor,Identificador,Descrição\n05/03/2026,-42.50,a,IFOOD *PEDIDO\n06/03/2026,-10.00,b,Loja qualquer\n07/03/2026,5000.00,c,PIX RECEBIDO\n'
 
-test('importa, classifica por regra e ignora o que já foi importado', async () => {
+test('importa só saídas, classifica por regra e ignora o que já foi importado', async () => {
   const { repo, guardados } = repoEmMemoria([{ id: 'r', padrao: 'ifood', categoriaId: 'cat-ifood', fixaId: null, perfil: null }])
   const bytes = new TextEncoder().encode(CSV)
 
@@ -25,7 +25,8 @@ test('importa, classifica por regra e ignora o que já foi importado', async () 
     { novos: primeira.novos, classificados: primeira.classificados, naoClassificados: primeira.naoClassificados },
     { novos: 2, classificados: 1, naoClassificados: 1 },
   )
-  assert.deepEqual(primeira.periodo, { de: '2026-03-05', ate: '2026-03-06' })
+  assert.equal(primeira.entradasIgnoradas, 1) // entrada só à mão
+  assert.deepEqual(primeira.periodo, { de: '2026-03-05', ate: '2026-03-07' })
   assert.equal([...guardados.values()].find((l) => l.descricao.startsWith('IFOOD'))?.categoriaId, 'cat-ifood')
 
   const segunda = await importarExtrato(repo, 'eu', bytes)

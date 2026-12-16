@@ -7,6 +7,7 @@ export class ErroApi extends Error {}
 export type ResultadoImportacao = {
   lidos: number
   novos: number
+  entradasIgnoradas?: number
   duplicados: number
   classificados: number
   naoClassificados: number

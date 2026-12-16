@@ -6,6 +6,7 @@ export type ResultadoImportacao = {
   lidos: number
   novos: number
   duplicados: number
+  entradasIgnoradas: number // créditos do extrato: entradas só são lançadas à mão
   classificados: number // novos que já entraram classificados por uma regra
   naoClassificados: number // novos à espera de classificação
   periodo: { de: string; ate: string }
@@ -14,9 +15,12 @@ export type ResultadoImportacao = {
 /**
  * Lê o extrato, descarta o que já foi lançado antes e grava o resto.
  * Cada lançamento novo passa pelas regras; o que nenhuma regra reconhece fica sem classificação.
+ * Só saídas entram: créditos do extrato (salário, Pix recebido, estorno, pagamento de fatura) são ignorados,
+ * porque toda entrada de dinheiro é lançada à mão no app.
  */
 export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: Uint8Array): Promise<ResultadoImportacao> {
-  const movimentos = lerExtrato(dados)
+  const lidos = lerExtrato(dados)
+  const movimentos = lidos.filter((m) => m.valor < 0)
   const ids = idsDosMovimentos(perfil, movimentos)
   const [existentes, regras] = await Promise.all([repo.existentes(ids), repo.regras()])
 
@@ -38,11 +42,12 @@ export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: 
   await repo.gravar(novos)
 
   const classificados = novos.filter((l) => l.categoriaId || l.fixaId).length
-  const datas = movimentos.map((m) => m.data).sort()
+  const datas = lidos.map((m) => m.data).sort()
   return {
-    lidos: movimentos.length,
+    lidos: lidos.length,
     novos: novos.length,
     duplicados: movimentos.length - novos.length,
+    entradasIgnoradas: lidos.length - movimentos.length,
     classificados,
     naoClassificados: novos.length - classificados,
     periodo: { de: datas[0], ate: datas[datas.length - 1] },

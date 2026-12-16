@@ -11,6 +11,9 @@ export type ResumoMes = {
   fixas: { nome: string; previsto: number; pago: number }[]
 }
 
+/** Entrada de dinheiro: só as lançadas à mão. Créditos que vieram de extratos antigos não contam (o importador hoje os ignora). */
+export const ehEntrada = (l: Lancamento) => l.valor > 0 && l.origem === 'manual'
+
 /** Valores em centavos, sempre positivos (despesa). Espelha app/src/financas.ts. */
 export function resumirMes(lancamentos: Lancamento[], categorias: Categoria[], fixas: Fixa[]): ResumoMes {
   const saidas = lancamentos.filter((l) => l.valor < 0)
@@ -38,7 +41,7 @@ export function resumirMes(lancamentos: Lancamento[], categorias: Categoria[], f
     fixasPagas: fixasDoMes.reduce((s, f) => s + f.pago, 0),
     variaveis,
     naoClassificado,
-    entradas: lancamentos.filter((l) => l.valor > 0).reduce((s, l) => s + l.valor, 0),
+    entradas: lancamentos.filter(ehEntrada).reduce((s, l) => s + l.valor, 0),
     porCategoria: [...porCategoria].map(([categoria, total]) => ({ categoria, total })).sort((a, b) => b.total - a.total),
     fixas: fixasDoMes,
   }

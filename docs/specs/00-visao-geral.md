@@ -14,7 +14,7 @@ Dois perfis no mesmo app, **Minhas** (`eu`) e **Mãe** (`mae`), **sob um único 
 
 ## Conceitos
 
-- **Lançamento:** uma linha do extrato (ou digitada). Valor em centavos, negativo = saída. Entrada (positivo) não é despesa e nunca fica "pendente".
+- **Lançamento:** uma linha do extrato (ou digitada). Valor em centavos, negativo = saída. Entrada (positivo) não é despesa e nunca fica "pendente". **Entradas de dinheiro (salário, Pix recebido etc.) só se lançam à mão**, minhas ou da mãe: a importação grava apenas as saídas e ignora os créditos do extrato, e créditos importados antes dessa regra (`origem: 'extrato'`) não contam nas entradas nem aparecem nas listas.
 - **Despesa fixa:** conta mensal cadastrada (nome, valor previsto, perfil). Entra no total do mês pelo valor **previsto**; fica "paga" quando há lançamentos classificados nela que cobrem o valor.
 - **Categoria:** grupo de despesa variável. Sugeridas: **Lazer, Alimentação, Moradia, Saúde e Diversos** (botão em Ajustes). São amplas de propósito; o que era "açaí", "supermercado" ou "iFood" na planilha vira **regra** apontando para uma delas (ex.: `ifood` → Alimentação). Só soma no variável o que estiver classificado; o resto aparece como "sem classificar".
 - **Regra:** trecho de descrição (normalizado: sem acento, minúsculo, sem pontuação) → categoria ou fixa. Vale por palavras inteiras no início do trecho; a de trecho mais longo vence.
