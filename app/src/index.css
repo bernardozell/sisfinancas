@@ -31,6 +31,25 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Perfil Mãe: o mesmo tema em tons de marrom, para nunca confundir de quem são os dados na tela.
+   O app troca o atributo data-perfil do <html> ao mudar de perfil (perfil.tsx). */
+:root[data-perfil='mae'] {
+  --cor-marca: #4a2c1a;
+  --cor-marca-escura: #2f1b0f;
+  --cor-primaria: #3d2414;
+  --cor-primaria-ativa: #28170c;
+  --cor-fundo: #faf6f2;
+  --cor-superficie: #f0e7de;
+  --cor-superficie-forte: #e4d5c6;
+  --cor-borda: #dccbb9;
+  --cor-texto: #24170e;
+  --cor-texto-secundario: #6b5a4c;
+  --azulejo-claro: #e6d5c3;
+  --azulejo-medio: #8c5e3b;
+  --grafico-1: #3d2414;
+  --grafico-2: #b4835a;
+}
+
 * {
   box-sizing: border-box;
 }

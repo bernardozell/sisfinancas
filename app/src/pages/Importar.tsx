@@ -3,12 +3,15 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErroApi, importarExtrato, type ResultadoImportacao } from '../api'
 import { Pagina } from '../components/Controles'
+import { usePerfil } from '../perfil'
 
 export function Importar() {
   const entrada = useRef<HTMLInputElement>(null)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [resultado, setResultado] = useState<ResultadoImportacao | null>(null)
+  // De quem é a conta do extrato: segue o perfil em foco (e a escolha aqui muda o perfil e as cores do app).
+  const { perfil, definir } = usePerfil()
 
   const aoEscolher = async (arquivo: File | undefined) => {
     if (!arquivo) return
@@ -16,7 +19,7 @@ export function Importar() {
     setErro('')
     setResultado(null)
     try {
-      setResultado(await importarExtrato('eu', arquivo))
+      setResultado(await importarExtrato(perfil, arquivo))
     } catch (e) {
       setErro(e instanceof ErroApi ? e.message : 'Não foi possível importar o extrato.')
     } finally {
@@ -29,7 +32,21 @@ export function Importar() {
     <Pagina titulo="Importar extrato">
       <p className="texto-secundario">
         Exporte o extrato (ou a fatura) no app do banco em <strong>OFX</strong> ou <strong>CSV</strong> e envie aqui. O que já foi importado
-        antes é ignorado, então pode enviar períodos que se sobrepõem. Tudo entra no seu nome: marque <strong>Despesa da mãe</strong> ao classificar as compras dela.
+        antes é ignorado, então pode enviar períodos que se sobrepõem. Só as saídas entram; entradas de dinheiro você lança à mão.
+      </p>
+      <h2 className="secao">De quem é este extrato?</h2>
+      <div className="segmentado" role="radiogroup" aria-label="De quem é este extrato">
+        <button role="radio" aria-checked={perfil === 'eu'} className={perfil === 'eu' ? 'ativo' : ''} onClick={() => definir('eu')}>
+          Minha conta
+        </button>
+        <button role="radio" aria-checked={perfil === 'mae'} className={perfil === 'mae' ? 'ativo' : ''} onClick={() => definir('mae')}>
+          Conta da mãe
+        </button>
+      </div>
+      <p className="texto-secundario">
+        {perfil === 'mae'
+          ? 'Os lançamentos entram no perfil Mãe (app em marrom).'
+          : <>Os lançamentos entram no seu perfil. Compras da sua mãe feitas no seu cartão: marque <strong>Despesa da mãe</strong> ao classificar.</>}
       </p>
 
       <input ref={entrada} type="file" accept=".ofx,.csv,.txt,text/csv" hidden onChange={(e) => aoEscolher(e.target.files?.[0])} />
@@ -42,7 +59,9 @@ export function Importar() {
       {resultado && (
         <div className="resultado">
           <CheckCircle2 size={28} />
-          <strong>{resultado.novos} novos lançamentos</strong>
+          <strong>
+            {resultado.novos} novos lançamentos {perfil === 'mae' ? 'da mãe' : 'seus'}
+          </strong>
           <ul>
             <li>{resultado.lidos} linhas lidas ({resultado.periodo.de.split('-').reverse().join('/')} a {resultado.periodo.ate.split('-').reverse().join('/')})</li>
             <li>{resultado.duplicados} já existiam</li>

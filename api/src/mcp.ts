@@ -21,8 +21,8 @@ export function criarServidorMcp(repo: Repositorio) {
     'importar_extrato',
     {
       description:
-        'Importa um extrato bancário (conteúdo de um arquivo OFX ou CSV, como texto). Tudo entra como do próprio usuário (perfil "eu"): ' +
-        'as compras da mãe também saem do cartão dele e são marcadas depois, em classificar_lancamento (mae: true). ' +
+        'Importa um extrato bancário (conteúdo de um arquivo OFX ou CSV, como texto). perfil "eu" (padrão) para as contas e o cartão do usuário; ' +
+        '"mae" para um extrato da conta da mãe. Compras da mãe feitas no cartão dele entram como "eu" e são marcadas depois, em classificar_lancamento (mae: true). ' +
         'Só as saídas entram: créditos do extrato são ignorados, porque as entradas de dinheiro o usuário lança à mão no app. ' +
         'Lançamentos já importados antes são ignorados. Os novos passam pelas regras de classificação; ' +
         'o que nenhuma regra reconhece fica sem classificação (use listar_nao_classificados).',
