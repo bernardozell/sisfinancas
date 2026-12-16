@@ -18,9 +18,9 @@ const saudacao = () => {
 export function Resumo() {
   const uid = useUid()
   const { perfil } = usePerfil()
-  const { inicio } = useCiclo()
-  const [mes, setMes] = useState(mesAtual(inicio))
-  const lancamentos = useLancamentosDoMes(uid, mes, inicio)
+  const { cal } = useCiclo()
+  const [mes, setMes] = useState(mesAtual(cal))
+  const lancamentos = useLancamentosDoMes(uid, mes, cal)
   const categorias = useCategorias(uid)
   const fixas = useFixas(uid)
   const pendentes = useNaoClassificados(uid)

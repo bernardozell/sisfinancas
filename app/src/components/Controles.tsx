@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { NOME_PERFIL, type FiltroPerfil } from '../financas'
-import { mesAtual, nomeDoMes, rotuloDoPeriodo, somarMeses } from '../formatacao'
+import { mesAtual, nomeDoMes, periodoDoMes, rotuloDoPeriodo, somarMeses } from '../formatacao'
 import { useCiclo } from '../useCiclo'
 import { usePerfil } from '../perfil'
 
@@ -42,23 +42,84 @@ export function SeletorPerfil() {
   )
 }
 
-/** `naFaixa`: versão clara, para usar sobre a faixa de cor do topo. */
+/** `naFaixa`: versão clara, para usar sobre a faixa de cor do topo. O nome é o do mês em que o exercício termina. */
 export function SeletorMes({ mes, aoMudar, naFaixa = false }: { mes: string; aoMudar: (mes: string) => void; naFaixa?: boolean }) {
-  const { inicio } = useCiclo()
-  const periodo = rotuloDoPeriodo(mes, inicio)
+  const { cal } = useCiclo()
+  const [editando, setEditando] = useState(false)
   return (
     <div className={naFaixa ? 'seletor-mes na-faixa' : 'seletor-mes'}>
       <button aria-label="Mês anterior" onClick={() => aoMudar(somarMeses(mes, -1))}>
         <ChevronLeft size={20} />
       </button>
-      <span className="seletor-mes-nome">
-        {nomeDoMes(mes)}
-        {periodo && <small>{periodo}</small>}
-      </span>
-      <button aria-label="Próximo mês" disabled={mes >= mesAtual(inicio)} onClick={() => aoMudar(somarMeses(mes, 1))}>
+      <button className="seletor-mes-nome" aria-label="Editar as datas deste mês" onClick={() => setEditando(true)}>
+        <span>
+          {nomeDoMes(mes)} <Pencil size={12} aria-hidden />
+        </span>
+        <small>{rotuloDoPeriodo(mes, cal)}</small>
+      </button>
+      <button aria-label="Próximo mês" disabled={mes >= mesAtual(cal)} onClick={() => aoMudar(somarMeses(mes, 1))}>
         <ChevronRight size={20} />
       </button>
+      {editando && <ExercicioFolha mes={mes} aoFechar={() => setEditando(false)} />}
     </div>
+  )
+}
+
+/** Datas exatas de início e de fim do exercício `mes` (o mês financeiro não precisa coincidir com o calendário). */
+function ExercicioFolha({ mes, aoFechar }: { mes: string; aoFechar: () => void }) {
+  const { cal, salvarExercicio, limparExercicio } = useCiclo()
+  const [padraoDe, padraoAte] = periodoDoMes(mes, cal)
+  const [inicio, setInicio] = useState(padraoDe)
+  const [fim, setFim] = useState(padraoAte)
+  const [salvando, setSalvando] = useState(false)
+
+  const anterior = somarMeses(mes, -1)
+  const proximo = somarMeses(mes, 1)
+  const invalido = !inicio || !fim || inicio > fim
+  const avisos = [
+    !invalido && inicio <= periodoDoMes(anterior, cal)[1] ? `Começa antes do fim de ${nomeDoMes(anterior)} (${rotuloDoPeriodo(anterior, cal)}): os dias em comum aparecem nos dois meses.` : '',
+    !invalido && fim >= periodoDoMes(proximo, cal)[0] ? `Termina depois do começo de ${nomeDoMes(proximo)} (${rotuloDoPeriodo(proximo, cal)}): os dias em comum aparecem nos dois meses.` : '',
+  ].filter(Boolean)
+
+  const salvar = async () => {
+    setSalvando(true)
+    await salvarExercicio(mes, { inicio, fim })
+    aoFechar()
+  }
+  const restaurar = async () => {
+    setSalvando(true)
+    await limparExercicio(mes)
+    aoFechar()
+  }
+
+  return (
+    <Folha titulo={nomeDoMes(mes)} aoFechar={aoFechar}>
+      <p className="texto-secundario">Escolha o dia exato em que este mês começou e terminou (por exemplo, o fechamento do cartão).</p>
+      <div className="duas-colunas">
+        <label className="rotulo-campo">
+          Começou em
+          <input className="campo" type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+        </label>
+        <label className="rotulo-campo">
+          Terminou em
+          <input className="campo" type="date" value={fim} onChange={(e) => setFim(e.target.value)} />
+        </label>
+      </div>
+      {inicio > fim && <p className="erro">O início precisa ser antes do fim.</p>}
+      {avisos.map((a) => (
+        <p key={a} className="texto-secundario">
+          {a}
+        </p>
+      ))}
+      <button className="botao-primario" disabled={invalido || salvando} onClick={salvar}>
+        Salvar
+      </button>
+      {cal.exercicios[mes] && (
+        <button className="botao-secundario" disabled={salvando} onClick={restaurar}>
+          Voltar ao padrão
+        </button>
+      )}
+    </Folha>
   )
 }
 

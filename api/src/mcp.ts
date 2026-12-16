@@ -120,7 +120,7 @@ export function criarServidorMcp(repo: Repositorio) {
     'resumo_mes',
     {
       description: 'Totais do mês (valores em reais): despesas fixas previstas e pagas, variáveis por categoria, não classificado e entradas.',
-      inputSchema: { mes: z.string().regex(/^\d{4}-\d{2}$/).describe('AAAA-MM do mês em que o ciclo financeiro COMEÇA (com início no dia 21, 2026-12 = 21/12 a 20/01)'), perfil: perfil.optional() },
+      inputSchema: { mes: z.string().regex(/^\d{4}-\d{2}$/).describe('AAAA-MM do mês em que o exercício financeiro TERMINA (2026-12 = o exercício de dezembro, p. ex. 22/11 a 21/12)'), perfil: perfil.optional() },
     },
     async ({ mes, perfil: p }) => {
       const [lancamentos, categorias, fixas] = await Promise.all([repo.doMes(mes, p as 'eu' | 'mae' | undefined), repo.categorias(), repo.fixas()])

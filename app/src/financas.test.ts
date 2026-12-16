@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { acharRegra, escalaDoEixo, fracaoClassificada, porSemana, resumirMes, sugerirPadrao, type Categoria, type Fixa, type Lancamento } from './financas.ts'
-import { diasEntre, formatarReais, lerReais, limitarDia, mesDaData, nomeDoMes, paraCampo, periodoDoMes, rotuloDoPeriodo, somarMeses } from './formatacao.ts'
+import { diasEntre, formatarReais, lerReais, limitarDia, mesDaData, nomeDoMes, paraCampo, periodoDoMes, rotuloDoPeriodo, somarMeses, type Calendario } from './formatacao.ts'
+
+const padrao: Calendario = { fechamento: 21, exercicios: {} }
 
 const l = (p: Partial<Lancamento>): Lancamento => ({
   id: 'x', perfil: 'eu', data: '2026-03-05', descricao: 'x', valor: -1000, categoriaId: null, fixaId: null, origem: 'extrato', ...p,
@@ -68,6 +70,9 @@ test('meses', () => {
   assert.equal(nomeDoMes('2026-03'), 'Março de 2026')
 })
 
+// Calendário em que março é o mês cheio: de 01/03 (início próprio) a 31/03.
+const marco: Calendario = { fechamento: 21, exercicios: { '2026-03': { inicio: '2026-03-01', fim: '2026-03-31' }, '2026-02': { inicio: '2026-02-01', fim: '2026-02-28' } } }
+
 test('gasto por semana do mês', () => {
   const s = porSemana(
     [
@@ -79,11 +84,11 @@ test('gasto por semana do mês', () => {
       l({ data: '2026-03-10', valor: 5000 }), // entrada
     ],
     '2026-03',
-    1,
+    marco,
   )
   assert.equal(s.length, 5)
   assert.deepEqual([s[0].fixas, s[0].variaveis, s[1].variaveis, s[4].variaveis], [1000, 500, 700, 300])
-  assert.equal(porSemana([], '2026-02', 1).length, 4)
+  assert.equal(porSemana([], '2026-02', marco).length, 4)
 })
 
 test('escala do eixo e fração classificada', () => {
@@ -92,35 +97,39 @@ test('escala do eixo e fração classificada', () => {
   assert.equal(fracaoClassificada([l({ categoriaId: 'a' }), l({}), l({ valor: 100 })]), 0.5)
 })
 
-test('ciclo com início no dia 21 atravessa o mês e o ano', () => {
-  assert.deepEqual(periodoDoMes('2026-12', 21), ['2026-12-21', '2027-01-20'])
-  assert.deepEqual(periodoDoMes('2026-12', 1), ['2026-12-01', '2026-12-31'])
-  assert.deepEqual(periodoDoMes('2027-02', 1), ['2027-02-01', '2027-02-28'])
-  assert.equal(rotuloDoPeriodo('2026-12', 21), '21/12 – 20/01')
-  assert.equal(rotuloDoPeriodo('2026-12', 1), '')
+test('exercício leva o nome do mês em que termina e começa no dia seguinte ao anterior', () => {
+  assert.deepEqual(periodoDoMes('2026-12', padrao), ['2026-11-22', '2026-12-21'])
+  assert.deepEqual(periodoDoMes('2027-01', padrao), ['2026-12-22', '2027-01-21'])
+  assert.equal(rotuloDoPeriodo('2026-12', padrao), '22/11 – 21/12')
 })
 
-test('a data cai no ciclo certo: o dia do início abre o ciclo novo', () => {
-  assert.equal(mesDaData('2026-12-21', 21), '2026-12')
-  assert.equal(mesDaData('2026-12-20', 21), '2026-11')
-  assert.equal(mesDaData('2027-01-05', 21), '2026-12')
-  assert.equal(mesDaData('2027-01-05', 1), '2027-01')
-  assert.equal(diasEntre('2026-12-21', '2027-01-20'), 31)
+test('datas próprias: dezembro de 21/11 a 25/12 e o seguinte começa em 26/12', () => {
+  const cal: Calendario = { fechamento: 21, exercicios: { '2026-12': { inicio: '2026-11-21', fim: '2026-12-25' } } }
+  assert.deepEqual(periodoDoMes('2026-12', cal), ['2026-11-21', '2026-12-25'])
+  assert.deepEqual(periodoDoMes('2027-01', cal), ['2026-12-26', '2027-01-21'])
+})
+
+test('a data cai no exercício certo', () => {
+  assert.equal(mesDaData('2026-12-16', padrao), '2026-12')
+  assert.equal(mesDaData('2026-12-21', padrao), '2026-12')
+  assert.equal(mesDaData('2026-12-22', padrao), '2027-01')
+  assert.equal(mesDaData('2026-11-21', padrao), '2026-11')
+  assert.equal(diasEntre('2026-11-22', '2026-12-21'), 30)
   assert.equal(limitarDia(undefined), 21)
   assert.equal(limitarDia(40), 28)
 })
 
-test('gasto por semana segue o ciclo, não o mês do calendário', () => {
+test('gasto por semana segue o exercício, não o mês do calendário', () => {
   const semanas = porSemana(
     [
-      l({ data: '2026-12-21', valor: -1000, categoriaId: 'acai' }), // 1º dia do ciclo → 1ª semana
-      l({ data: '2026-12-28', valor: -2000, categoriaId: 'acai' }), // 8º dia → 2ª semana
-      l({ data: '2027-01-20', valor: -4000, categoriaId: 'acai' }), // último dia → última semana
-      l({ data: '2026-12-20', valor: -9999, categoriaId: 'acai' }), // do ciclo anterior: fora
-      l({ data: '2027-01-21', valor: -9999, categoriaId: 'acai' }), // do ciclo seguinte: fora
+      l({ data: '2026-11-22', valor: -1000, categoriaId: 'acai' }), // 1º dia → 1ª semana
+      l({ data: '2026-11-29', valor: -2000, categoriaId: 'acai' }), // 8º dia → 2ª semana
+      l({ data: '2026-12-21', valor: -4000, categoriaId: 'acai' }), // último dia → última semana
+      l({ data: '2026-11-21', valor: -9999, categoriaId: 'acai' }), // exercício anterior: fora
+      l({ data: '2026-12-22', valor: -9999, categoriaId: 'acai' }), // exercício seguinte: fora
     ],
     '2026-12',
-    21,
+    padrao,
   )
   assert.equal(semanas.length, 5)
   assert.equal(semanas[0].variaveis, 1000)

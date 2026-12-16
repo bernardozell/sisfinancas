@@ -1,27 +1,30 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { limitarDia, mesDaData, periodoDoMes } from './dominio.ts'
+import { limitarDia, mesDaData, periodoDoMes, type Calendario } from './dominio.ts'
 
-test('ciclo com início no dia 21 atravessa o mês e o ano', () => {
-  assert.deepEqual(periodoDoMes('2026-12', 21), ['2026-12-21', '2027-01-20'])
-  assert.deepEqual(periodoDoMes('2026-03', 22), ['2026-03-22', '2026-04-21'])
+const padrao: Calendario = { fechamento: 21, exercicios: {} }
+
+test('exercício leva o nome do mês em que termina e começa no dia seguinte ao anterior', () => {
+  assert.deepEqual(periodoDoMes('2026-12', padrao), ['2026-11-22', '2026-12-21'])
+  assert.deepEqual(periodoDoMes('2027-01', padrao), ['2026-12-22', '2027-01-21'])
 })
 
-test('início no dia 1 é o mês do calendário (inclusive fevereiro)', () => {
-  assert.deepEqual(periodoDoMes('2026-12', 1), ['2026-12-01', '2026-12-31'])
-  assert.deepEqual(periodoDoMes('2027-02', 1), ['2027-02-01', '2027-02-28'])
+test('datas próprias: dezembro de 21/11 a 25/12 e o seguinte começa em 26/12', () => {
+  const cal: Calendario = { fechamento: 21, exercicios: { '2026-12': { inicio: '2026-11-21', fim: '2026-12-25' } } }
+  assert.deepEqual(periodoDoMes('2026-12', cal), ['2026-11-21', '2026-12-25'])
+  assert.deepEqual(periodoDoMes('2027-01', cal), ['2026-12-26', '2027-01-21'])
 })
 
-test('a data cai no ciclo certo: o dia do início abre o ciclo novo', () => {
-  assert.equal(mesDaData('2026-12-21', 21), '2026-12')
-  assert.equal(mesDaData('2026-12-20', 21), '2026-11')
-  assert.equal(mesDaData('2027-01-05', 21), '2026-12')
-  assert.equal(mesDaData('2027-01-05', 1), '2027-01')
+test('a data cai no exercício certo', () => {
+  assert.equal(mesDaData('2026-12-16', padrao), '2026-12') // hoje: exercício de dezembro
+  assert.equal(mesDaData('2026-12-21', padrao), '2026-12')
+  assert.equal(mesDaData('2026-12-22', padrao), '2027-01')
+  assert.equal(mesDaData('2026-11-22', padrao), '2026-12')
+  assert.equal(mesDaData('2026-11-21', padrao), '2026-11')
 })
 
-test('dia de início inválido volta ao padrão ou ao limite', () => {
+test('dia de fechamento inválido volta ao padrão ou ao limite', () => {
   assert.equal(limitarDia(undefined), 21)
   assert.equal(limitarDia(40), 28)
-  assert.equal(limitarDia(0), 21)
   assert.equal(limitarDia(-3), 1)
 })

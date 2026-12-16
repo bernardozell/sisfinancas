@@ -608,7 +608,14 @@ h3 {
   font-weight: 500;
 }
 
-.seletor-mes-nome {
+.seletor-mes .seletor-mes-nome {
+  flex: 1;
+  width: auto;
+  height: auto;
+  padding: 2px 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: center;
   line-height: 1.2;
 }
@@ -645,10 +652,6 @@ h3 {
   opacity: 0.35;
 }
 
-.campo-curto {
-  width: 80px;
-}
-
 .campo {
   width: 100%;
   min-height: 48px;
@@ -657,6 +660,18 @@ h3 {
   border-radius: var(--raio);
   background: var(--cor-superficie);
   font-size: 16px; /* abaixo disso o Safari dá zoom ao tocar */
+}
+
+.campo.campo-curto {
+  flex: 0 0 90px;
+  width: 90px;
+}
+
+.rotulo-campo {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
 }
 
 .duas-colunas {

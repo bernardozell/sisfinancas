@@ -17,7 +17,7 @@ import {
 import { useEffect } from 'react'
 import { db } from './firebase'
 import { acharRegra, type Categoria, type Fixa, type Lancamento, type Perfil, type Regra } from './financas'
-import { normalizar, periodoDoMes } from './formatacao'
+import { normalizar, periodoDoMes, type Calendario } from './formatacao'
 import { useLembrado } from './memoria'
 
 const col = (uid: string, nome: string) => collection(db, 'usuarios', uid, nome)
@@ -44,9 +44,9 @@ const lerLancamento = (id: string, d: DocumentData): Lancamento => ({
   origem: d.origem ?? 'extrato',
 })
 
-/** Lançamentos do ciclo `mes` ('AAAA-MM' em que ele começa), conforme o dia de início do mês financeiro. */
-export function useLancamentosDoMes(uid: string, mes: string, inicio: number) {
-  const [de, ate] = periodoDoMes(mes, inicio)
+/** Lançamentos do exercício `mes` ('AAAA-MM' em que ele termina), entre as datas de início e de fim dele. */
+export function useLancamentosDoMes(uid: string, mes: string, cal: Calendario) {
+  const [de, ate] = periodoDoMes(mes, cal)
   return useConsulta(
     `${uid}/lancamentos/${de}`,
     () => query(col(uid, 'lancamentos'), where('data', '>=', de), where('data', '<=', ate)),

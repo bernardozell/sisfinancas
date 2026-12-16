@@ -22,13 +22,13 @@ export function Lancamentos() {
   const uid = useUid()
   const { perfil } = usePerfil()
   const [aba, setAba] = useState<'pendentes' | 'mes'>('pendentes')
-  const { inicio } = useCiclo()
-  const [mes, setMes] = useState(mesAtual(inicio))
+  const { cal } = useCiclo()
+  const [mes, setMes] = useState(mesAtual(cal))
   const [aberto, setAberto] = useState<Lancamento | null>(null)
   const [novo, setNovo] = useState(false)
 
   const pendentes = useNaoClassificados(uid)
-  const doMes = useLancamentosDoMes(uid, mes, inicio)
+  const doMes = useLancamentosDoMes(uid, mes, cal)
   const categorias = useCategorias(uid)
   const fixas = useFixas(uid)
 

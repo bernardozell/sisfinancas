@@ -1,4 +1,4 @@
-import { diasEntre, normalizar, periodoDoMes } from './formatacao.ts'
+import { diasEntre, normalizar, periodoDoMes, type Calendario } from './formatacao.ts'
 
 export type Perfil = 'eu' | 'mae'
 export type FiltroPerfil = Perfil
@@ -104,9 +104,9 @@ export const MODELO_CATEGORIAS = ['Lazer', 'Alimentação', 'Moradia', 'Saúde',
 
 export type Semana = { rotulo: string; fixas: number; variaveis: number }
 
-/** Gasto classificado por semana do ciclo (7 dias a partir do primeiro dia; os últimos dias vão para a última semana), em centavos positivos. */
-export function porSemana(lancamentos: Lancamento[], mes: string, inicio: number): Semana[] {
-  const [de, ate] = periodoDoMes(mes, inicio)
+/** Gasto classificado por semana do exercício (7 dias a partir do primeiro dia; os últimos dias vão para a última semana), em centavos positivos. */
+export function porSemana(lancamentos: Lancamento[], mes: string, cal: Calendario): Semana[] {
+  const [de, ate] = periodoDoMes(mes, cal)
   const semanas: Semana[] = Array.from({ length: Math.ceil(diasEntre(de, ate) / 7) }, (_, i) => ({ rotulo: `${i + 1}ª sem.`, fixas: 0, variaveis: 0 }))
   for (const l of lancamentos) {
     if (l.valor >= 0 || l.data < de || l.data > ate) continue

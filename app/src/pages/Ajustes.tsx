@@ -4,13 +4,14 @@ import { Carregando, Pagina } from '../components/Controles'
 import { criarCategoria, criarVarios, excluirCategoria, excluirRegra, renomearCategoria, useCategorias, useFixas, useRegras } from '../dados'
 import { auth } from '../firebase'
 import { MODELO_CATEGORIAS } from '../financas'
+import { diaMes, periodoDoMes } from '../formatacao'
 import { useAuth, useUid } from '../useAuth'
 import { useCiclo } from '../useCiclo'
 
 export function Ajustes() {
   const uid = useUid()
   const { sair } = useAuth()
-  const { inicio, definirInicio } = useCiclo()
+  const { cal, definirFechamento } = useCiclo()
   const categorias = useCategorias(uid)
   const regras = useRegras(uid)
   const fixas = useFixas(uid)
@@ -36,20 +37,22 @@ export function Ajustes() {
   return (
     <Pagina titulo="Ajustes">
       <h2 className="secao">Mês financeiro</h2>
-      <label className="cartao linha" htmlFor="dia-inicio">
-        <span className="grow">O mês começa no dia</span>
-        <select id="dia-inicio" className="campo campo-curto" value={inicio} onChange={(e) => definirInicio(Number(e.target.value))}>
+      <div className="cartao linha">
+        <label className="grow" htmlFor="dia-fechamento">
+          Fechamento padrão do cartão: dia
+        </label>
+        <select id="dia-fechamento" className="campo campo-curto" value={cal.fechamento} onChange={(e) => definirFechamento(Number(e.target.value))}>
           {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
             <option key={d} value={d}>
               {d}
             </option>
           ))}
         </select>
-      </label>
+      </div>
       <p className="texto-secundario">
-        {inicio === 1
-          ? 'O mês vai do dia 1 ao último dia, como no calendário.'
-          : `Cada mês vai do dia ${inicio} ao dia ${inicio - 1} do mês seguinte e leva o nome do mês em que começa. Use o dia em que a sua renda cai, para o salário e as compras do cartão ficarem no mesmo ciclo.`}
+        O mês financeiro leva o nome do mês em que <strong>termina</strong>: com fechamento no dia {cal.fechamento}, dezembro vai de {diaMes(periodoDoMes('2026-12', cal)[0])} a{' '}
+        {diaMes(periodoDoMes('2026-12', cal)[1])}. Cada mês começa no dia seguinte ao fim do anterior. Para ajustar um mês específico (o fechamento muda entre os dias 21 e 25), toque no nome do mês no seletor, em
+        Resumo ou Lançamentos, e informe o dia exato em que ele começou e terminou.
       </p>
 
       <h2 className="secao">Categorias (despesas variáveis)</h2>

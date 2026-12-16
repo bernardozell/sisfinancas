@@ -1,25 +1,52 @@
-import { doc, onSnapshot, setDoc } from 'firebase/firestore'
-import { useEffect, useState, type ReactNode } from 'react'
+import { collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firestore'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { db } from './firebase'
-import { DIA_INICIO_PADRAO, limitarDia } from './formatacao'
+import { ehData, FECHAMENTO_PADRAO, limitarDia, type Exercicio } from './formatacao'
 import { useUid } from './useAuth'
 import { ContextoCiclo } from './useCiclo'
 
-/** Lê o dia de início do mês financeiro (em `usuarios/{uid}`) e só mostra o app depois de saber qual é. */
+/** Lê o fechamento padrão (`usuarios/{uid}.diaFechamento`) e os exercícios com datas próprias (`usuarios/{uid}/exercicios/{AAAA-MM}`). */
 export function CicloProvider({ children }: { children: ReactNode }) {
   const uid = useUid()
-  const [inicio, setInicio] = useState<number | null>(null)
+  const [fechamento, setFechamento] = useState<number | null>(null)
+  const [exercicios, setExercicios] = useState<Record<string, Exercicio> | null>(null)
 
   useEffect(() => {
-    const ref = doc(db, 'usuarios', uid)
-    return onSnapshot(
-      ref,
-      (d) => setInicio(d.data()?.diaInicioMes == null ? DIA_INICIO_PADRAO : limitarDia(d.data()?.diaInicioMes)),
-      () => setInicio(DIA_INICIO_PADRAO), // sem permissão ou sem sinal: usa o padrão, as regras seguem protegendo os dados
+    // Sem permissão ou sem sinal: usa o padrão (as regras seguem protegendo os dados).
+    const a = onSnapshot(
+      doc(db, 'usuarios', uid),
+      (d) => setFechamento(d.data()?.diaFechamento == null ? FECHAMENTO_PADRAO : limitarDia(d.data()?.diaFechamento)),
+      () => setFechamento(FECHAMENTO_PADRAO),
     )
+    const b = onSnapshot(
+      collection(db, 'usuarios', uid, 'exercicios'),
+      (snap) =>
+        setExercicios(
+          Object.fromEntries(
+            snap.docs.map((d) => [d.id, { inicio: ehData(d.data().inicio) ? d.data().inicio : undefined, fim: ehData(d.data().fim) ? d.data().fim : undefined }]),
+          ),
+        ),
+      () => setExercicios({}),
+    )
+    return () => {
+      a()
+      b()
+    }
   }, [uid])
 
-  if (inicio === null) return <div className="tela-centro" aria-busy="true" />
-  const definirInicio = (dia: number) => setDoc(doc(db, 'usuarios', uid), { diaInicioMes: limitarDia(dia) }, { merge: true })
-  return <ContextoCiclo.Provider value={{ inicio, definirInicio }}>{children}</ContextoCiclo.Provider>
+  const valor = useMemo(
+    () =>
+      fechamento === null || exercicios === null
+        ? null
+        : {
+            cal: { fechamento, exercicios },
+            definirFechamento: (dia: number) => setDoc(doc(db, 'usuarios', uid), { diaFechamento: limitarDia(dia) }, { merge: true }),
+            salvarExercicio: (mes: string, datas: Required<Exercicio>) => setDoc(doc(db, 'usuarios', uid, 'exercicios', mes), datas),
+            limparExercicio: (mes: string) => deleteDoc(doc(db, 'usuarios', uid, 'exercicios', mes)),
+          },
+    [uid, fechamento, exercicios],
+  )
+
+  if (!valor) return <div className="tela-centro" aria-busy="true" />
+  return <ContextoCiclo.Provider value={valor}>{children}</ContextoCiclo.Provider>
 }

@@ -35,33 +35,53 @@ export function hojeIso(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-/** Dia em que o mês financeiro começa, se o usuário não escolheu outro (a renda cai no dia 21). */
-export const DIA_INICIO_PADRAO = 21
+/** Dia de fechamento do cartão usado quando o exercício não tem data de fim própria. */
+export const FECHAMENTO_PADRAO = 21
 
-/** Dia de início válido (1 a 28: existe em todo mês). */
-export const limitarDia = (dia: unknown) => Math.min(28, Math.max(1, Math.round(Number(dia)) || DIA_INICIO_PADRAO))
+/** Dia (1 a 28: existe em todo mês) válido. */
+export const limitarDia = (dia: unknown) => Math.min(28, Math.max(1, Math.round(Number(dia)) || FECHAMENTO_PADRAO))
 
-/** Ciclo ('AAAA-MM', o mês em que ele COMEÇA) a que uma data pertence. Início 1 = mês do calendário. */
-export function mesDaData(dataIso: string, inicio: number): string {
-  const mes = dataIso.slice(0, 7)
-  return Number(dataIso.slice(8, 10)) >= inicio ? mes : somarMeses(mes, -1)
+/** Datas próprias de um exercício ('AAAA-MM-DD'); o que faltar é calculado. */
+export type Exercicio = { inicio?: string; fim?: string }
+
+/** `exercicios` é indexado pelo mês em que o exercício TERMINA ('AAAA-MM'). */
+export type Calendario = { fechamento: number; exercicios: Record<string, Exercicio> }
+
+export const ehData = (valor: unknown): valor is string => typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor)
+
+export function adicionarDias(dataIso: string, delta: number): string {
+  return new Date(Date.UTC(Number(dataIso.slice(0, 4)), Number(dataIso.slice(5, 7)) - 1, Number(dataIso.slice(8, 10)) + delta)).toISOString().slice(0, 10)
 }
 
-export const mesAtual = (inicio: number) => mesDaData(hojeIso(), inicio)
+const fimPadrao = (mes: string, fechamento: number) => `${mes}-${pad(fechamento)}`
 
 /**
- * Primeiro e último dia do ciclo. Com início no dia 21, '2026-12' vai de 2026-12-21 a 2027-01-20.
+ * Primeiro e último dia do exercício `mes` ('AAAA-MM' em que ele TERMINA: dezembro = fechamento de dezembro).
+ * Sem datas próprias, termina no dia de fechamento e começa no dia seguinte ao fim do anterior.
  * Mesma regra da API (`periodoDoMes` em api/src/dominio.ts).
  */
-export function periodoDoMes(mes: string, inicio: number): [string, string] {
-  if (inicio === 1) return [`${mes}-01`, `${mes}-${pad(diasDoMes(mes))}`]
-  return [`${mes}-${pad(inicio)}`, `${somarMeses(mes, 1)}-${pad(inicio - 1)}`]
+export function periodoDoMes(mes: string, cal: Calendario): [string, string] {
+  const proprio = cal.exercicios[mes]
+  const anterior = somarMeses(mes, -1)
+  const fimAnterior = cal.exercicios[anterior]?.fim ?? fimPadrao(anterior, cal.fechamento)
+  return [proprio?.inicio ?? adicionarDias(fimAnterior, 1), proprio?.fim ?? fimPadrao(mes, cal.fechamento)]
 }
 
-/** "21/12 – 20/01"; vazio quando o ciclo é o mês do calendário (o nome do mês já diz tudo). */
-export function rotuloDoPeriodo(mes: string, inicio: number): string {
-  if (inicio === 1) return ''
-  const [de, ate] = periodoDoMes(mes, inicio)
+/** Exercício ('AAAA-MM' do fim) a que uma data pertence; em sobreposição vale o mais antigo. */
+export function mesDaData(dataIso: string, cal: Calendario): string {
+  const mes = dataIso.slice(0, 7)
+  for (const candidato of [mes, somarMeses(mes, 1)]) {
+    const [de, ate] = periodoDoMes(candidato, cal)
+    if (dataIso >= de && dataIso <= ate) return candidato
+  }
+  return mes
+}
+
+export const mesAtual = (cal: Calendario) => mesDaData(hojeIso(), cal)
+
+/** "22/11 – 21/12". */
+export function rotuloDoPeriodo(mes: string, cal: Calendario): string {
+  const [de, ate] = periodoDoMes(mes, cal)
   return `${diaMes(de)} – ${diaMes(ate)}`
 }
 

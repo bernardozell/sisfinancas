@@ -15,7 +15,7 @@ firestore.rules acesso aos dados
 |---|---|
 | `main.tsx`, `App.tsx` | entrada e rotas; login → `Login`, sem acesso → `SemAcesso` |
 | `auth.tsx`, `useAuth.ts`, `firebase.ts` | login Google; checagem de acesso lendo `usuarios/{uid}` |
-| `ciclo.tsx` + `useCiclo.ts` | dia de início do mês financeiro (`usuarios/{uid}.diaInicioMes`, padrão 21); o app só aparece depois de lê-lo. `periodoDoMes`, `mesDaData` e `mesAtual(inicio)` em `formatacao.ts` |
+| `ciclo.tsx` + `useCiclo.ts` | calendário financeiro: fechamento padrão (`usuarios/{uid}.diaFechamento`, 21) e exercícios com datas próprias (`usuarios/{uid}/exercicios/{AAAA-MM do fim}`: `inicio`, `fim`). O app só aparece depois de lê-los. `periodoDoMes`, `mesDaData` e `mesAtual(cal)` em `formatacao.ts`; a edição das datas é a folha do `SeletorMes` |
 | `perfil.tsx` | perfil em foco (Minhas/Mãe), guardado no aparelho; é só filtro de visualização (a importação sempre grava `eu`; o checkbox "Despesa da mãe" muda o `perfil` do lançamento) |
 | `financas.ts` | tipos e regras puras: resumo do mês, achar regra, modelo da planilha (com `financas.test.ts`) |
 | `formatacao.ts` | reais, meses, normalização de texto (puro) |

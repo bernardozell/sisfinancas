@@ -1,7 +1,7 @@
 import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore, type DocumentData } from 'firebase-admin/firestore'
 import { config } from './config.ts'
-import { limitarDia, normalizar, periodoDoMes, type Lancamento, type Perfil, type Regra } from './dominio.ts'
+import { ehData, limitarDia, normalizar, periodoDoMes, type Calendario, type Lancamento, type Perfil, type Regra } from './dominio.ts'
 import type { Categoria, Fixa, Repositorio } from './repositorio.ts'
 
 // Credencial: GOOGLE_APPLICATION_CREDENTIALS aponta para o JSON da conta de serviço (montado no container).
@@ -67,12 +67,17 @@ export function repositorioDoUsuario(uid: string): Repositorio {
         await lote.commit()
       }
     },
-    async diaInicio() {
-      const doc = await base.get()
-      return limitarDia(doc.data()?.diaInicioMes)
+    async calendario(): Promise<Calendario> {
+      const [usuario, snap] = await Promise.all([base.get(), col('exercicios').get()])
+      return {
+        fechamento: limitarDia(usuario.data()?.diaFechamento),
+        exercicios: Object.fromEntries(
+          snap.docs.map((d) => [d.id, { inicio: ehData(d.data().inicio) ? d.data().inicio : undefined, fim: ehData(d.data().fim) ? d.data().fim : undefined }]),
+        ),
+      }
     },
     async doMes(mes, perfil) {
-      const [de, ate] = periodoDoMes(mes, await this.diaInicio())
+      const [de, ate] = periodoDoMes(mes, await this.calendario())
       const snap = await col('lancamentos').where('data', '>=', de).where('data', '<=', ate).get()
       return snap.docs.map((d) => paraLancamento(d.id, d.data())).filter((l) => !perfil || l.perfil === perfil)
     },

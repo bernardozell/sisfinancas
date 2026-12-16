@@ -14,9 +14,9 @@ export function Analise() {
   const uid = useUid()
   const voltar = useNavigate()
   const { perfil } = usePerfil()
-  const { inicio } = useCiclo()
-  const [mes, setMes] = useState(mesAtual(inicio))
-  const lancamentos = useLancamentosDoMes(uid, mes, inicio)
+  const { cal } = useCiclo()
+  const [mes, setMes] = useState(mesAtual(cal))
+  const lancamentos = useLancamentosDoMes(uid, mes, cal)
   const categorias = useCategorias(uid)
   const fixas = useFixas(uid)
   const aClassificar = doPerfil(useNaoClassificados(uid) ?? [], perfil).length
@@ -49,7 +49,7 @@ export function Analise() {
         <Carregando />
       ) : (
         <>
-          <GraficoSemanas semanas={porSemana(doMes, mes, inicio)} />
+          <GraficoSemanas semanas={porSemana(doMes, mes, cal)} />
           <h2 className="secao">Maiores gastos do mês</h2>
           {maiores.length === 0 ? (
             <p className="texto-secundario">Nenhum gasto neste mês.</p>

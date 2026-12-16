@@ -1,4 +1,4 @@
-import type { Lancamento, Perfil, Regra } from './dominio.ts'
+import type { Calendario, Lancamento, Perfil, Regra } from './dominio.ts'
 
 export type Categoria = { id: string; nome: string }
 export type Fixa = { id: string; nome: string; valor: number; perfil: Perfil; ativa: boolean }
@@ -11,9 +11,9 @@ export interface Repositorio {
   /** Dos ids dados, quais já existem (para não lançar duas vezes). */
   existentes(ids: string[]): Promise<Set<string>>
   gravar(lancamentos: Lancamento[]): Promise<void>
-  /** Dia em que o mês financeiro do usuário começa (1 a 28). */
-  diaInicio(): Promise<number>
-  /** Lançamentos do ciclo 'AAAA-MM' (mês em que ele começa), de um perfil ou de ambos. */
+  /** Fechamento padrão e datas próprias dos exercícios do usuário. */
+  calendario(): Promise<Calendario>
+  /** Lançamentos do exercício 'AAAA-MM' (mês em que ele TERMINA), de um perfil ou de ambos. */
   doMes(mes: string, perfil?: Perfil): Promise<Lancamento[]>
   naoClassificados(perfil: Perfil | undefined, limite: number): Promise<Lancamento[]>
   obter(id: string): Promise<Lancamento | null>
