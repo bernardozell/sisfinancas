@@ -1,6 +1,6 @@
 # Design
 
-Layout baseado no kit do Figma *Finance Management Mobile App UI/UX Kit* (versão da comunidade, salva pelo desenvolvedor), **recolorido em roxo bem escuro** (começou em tons de cinza, trocado em 2026-12-14). Foco no celular (iPhone, PWA instalado): uma coluna, toque, fonte de 16 px nos campos (evita zoom do Safari), áreas seguras (`env(safe-area-inset-*)`). No **perfil Mãe** o mesmo tema vira **marrom** (bloco `:root[data-perfil='mae']`, logo abaixo do tema; contrastes conferidos: texto branco sobre a marca 12,6, sobre o azulejo médio 5,6; texto secundário sobre o fundo 6,1).
+Layout baseado no kit do Figma *Finance Management Mobile App UI/UX Kit* (versão da comunidade, salva pelo desenvolvedor), **recolorido em roxo bem escuro** (começou em tons de cinza, trocado em 2026-12-14). Foco no celular (iPhone, PWA instalado): uma coluna, toque, fonte de 16 px nos campos (evita zoom do Safari), áreas seguras (`env(safe-area-inset-*)`). **Lançamentos da mãe** usam azulejo **marrom** (classe `.da-mae`, logo abaixo do tema: só troca as variáveis do azulejo; texto branco sobre o marrom médio: contraste 5,6).
 
 ## Estrutura de tela
 

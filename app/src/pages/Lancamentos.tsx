@@ -76,6 +76,7 @@ export function Lancamentos() {
               meio={l.valor > 0 ? 'Entrada' : classificado(l) ? (nomes.get(l.categoriaId ?? l.fixaId ?? '') ?? 'Removida') : 'Classificar'}
               valor={formatarComSinal(l.valor)}
               aoClicar={() => setAberto(l)}
+              daMae={l.perfil === 'mae'}
             />
           ))}
         </div>
@@ -199,7 +200,7 @@ export function ClassificarFolha({
 
   return (
     <Folha titulo={ehEntrada ? 'Entrada' : 'Classificar'} aoFechar={aoFechar}>
-      <div className="resumo-lancamento">
+      <div className={daMae ? 'resumo-lancamento da-mae' : 'resumo-lancamento'}>
         <strong>{lancamento.descricao}</strong>
         <span className="texto-secundario">
           {diaMes(lancamento.data)} · {formatarReais(Math.abs(lancamento.valor))}

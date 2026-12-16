@@ -144,6 +144,7 @@ export function ItemLista({
   meio,
   valor,
   aoClicar,
+  daMae = false,
 }: {
   Icone: LucideIcon
   tom?: 'claro' | 'medio' | 'escuro'
@@ -152,7 +153,10 @@ export function ItemLista({
   meio?: string
   valor: string
   aoClicar?: () => void
+  /** Lançamento da mãe: azulejo em marrom. */
+  daMae?: boolean
 }) {
+  const classe = daMae ? 'item da-mae' : 'item'
   const conteudo = (
     <>
       <Azulejo Icone={Icone} tom={tom} />
@@ -165,11 +169,11 @@ export function ItemLista({
     </>
   )
   return aoClicar ? (
-    <button className="item" onClick={aoClicar}>
+    <button className={classe} onClick={aoClicar}>
       {conteudo}
     </button>
   ) : (
-    <div className="item">{conteudo}</div>
+    <div className={classe}>{conteudo}</div>
   )
 }
 

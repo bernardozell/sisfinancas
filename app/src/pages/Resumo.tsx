@@ -201,6 +201,7 @@ function DetalheFolha({
             subtitulo={diaMes(l.data)}
             valor={formatarComSinal(l.valor)}
             aoClicar={() => aoAbrir(l)}
+            daMae={l.perfil === 'mae'}
           />
         ))}
       </div>

@@ -45,7 +45,7 @@ export function Importar() {
       </div>
       <p className="texto-secundario">
         {perfil === 'mae'
-          ? 'Os lançamentos entram no perfil Mãe (app em marrom).'
+          ? 'Os lançamentos entram no perfil Mãe e aparecem em marrom nas listas.'
           : <>Os lançamentos entram no seu perfil. Compras da sua mãe feitas no seu cartão: marque <strong>Despesa da mãe</strong> ao classificar.</>}
       </p>
 
