@@ -164,8 +164,8 @@ export function lerCsvExtrato(texto: string): Movimento[] {
   const iDebito = col('debito', 'saida')
   const iCredito = col('credito', 'entrada')
   const iId = col('identificador', 'id', 'documento')
-  // Coluna própria com o nome de quem recebeu/enviou (alguns bancos separam do histórico).
-  const iNome = col('favorecido', 'beneficiario', 'destinatario', 'recebedor', 'remetente', 'pagador', 'contraparte', 'nome')
+  // Coluna própria com o nome de quem recebeu/enviou (alguns bancos separam do histórico; ex.: "DETALHES").
+  const iNome = col('favorecido', 'beneficiario', 'destinatario', 'recebedor', 'remetente', 'pagador', 'contraparte', 'nome', 'detalhe')
   if (iDesc < 0 || (iValor < 0 && iDebito < 0 && iCredito < 0)) {
     throw new ExtratoInvalido('Não achei as colunas de descrição e valor no CSV')
   }

@@ -67,3 +67,10 @@ test('sem identificador do banco, reimportar com o nome do beneficiário não du
   assert.equal(guardados.size, 1)
   assert.equal([...guardados.values()][0].descricao, 'PIX ENVIADO - Fulano')
 })
+
+test('coluna DETALHES traz o beneficiário do Pix', async () => {
+  const { repo, guardados } = repoEmMemoria([])
+  const csv = 'DATA;LANÇAMENTO;DETALHES;VALOR\n05/03/2026;PIX ENVIADO;FULANO DE TAL;-42,50\n06/03/2026;COMPRA CARTAO;;-10,00\n'
+  await importarExtrato(repo, 'eu', new TextEncoder().encode(csv))
+  assert.deepEqual([...guardados.values()].map((l) => l.descricao).sort(), ['COMPRA CARTAO', 'PIX ENVIADO - FULANO DE TAL'])
+})
