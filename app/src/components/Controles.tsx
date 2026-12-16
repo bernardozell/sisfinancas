@@ -47,21 +47,23 @@ export function SeletorMes({ mes, aoMudar, naFaixa = false }: { mes: string; aoM
   const { cal } = useCiclo()
   const [editando, setEditando] = useState(false)
   return (
-    <div className={naFaixa ? 'seletor-mes na-faixa' : 'seletor-mes'}>
-      <button aria-label="Mês anterior" onClick={() => aoMudar(somarMeses(mes, -1))}>
-        <ChevronLeft size={20} />
-      </button>
-      <button className="seletor-mes-nome" aria-label="Editar as datas deste mês" onClick={() => setEditando(true)}>
-        <span>
-          {nomeDoMes(mes)} <Pencil size={12} aria-hidden />
-        </span>
-        <small>{rotuloDoPeriodo(mes, cal)}</small>
-      </button>
-      <button aria-label="Próximo mês" disabled={mes >= mesAtual(cal)} onClick={() => aoMudar(somarMeses(mes, 1))}>
-        <ChevronRight size={20} />
-      </button>
+    <>
+      <div className={naFaixa ? 'seletor-mes na-faixa' : 'seletor-mes'}>
+        <button aria-label="Mês anterior" onClick={() => aoMudar(somarMeses(mes, -1))}>
+          <ChevronLeft size={20} />
+        </button>
+        <button className="seletor-mes-nome" aria-label="Editar as datas deste mês" onClick={() => setEditando(true)}>
+          <span>
+            {nomeDoMes(mes)} <Pencil size={12} aria-hidden />
+          </span>
+          <small>{rotuloDoPeriodo(mes, cal)}</small>
+        </button>
+        <button aria-label="Próximo mês" disabled={mes >= mesAtual(cal)} onClick={() => aoMudar(somarMeses(mes, 1))}>
+          <ChevronRight size={20} />
+        </button>
+      </div>
       {editando && <ExercicioFolha mes={mes} aoFechar={() => setEditando(false)} />}
-    </div>
+    </>
   )
 }
 

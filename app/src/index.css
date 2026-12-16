@@ -667,8 +667,15 @@ h3 {
   width: 90px;
 }
 
+.rotulo-campo .campo {
+  min-width: 0;
+  padding-inline: 12px;
+  font-size: 15px;
+}
+
 .rotulo-campo {
   display: grid;
+  min-width: 0;
   gap: 4px;
   font-size: 13px;
   color: var(--cor-texto-secundario);
