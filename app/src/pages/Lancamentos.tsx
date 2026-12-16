@@ -161,13 +161,15 @@ export function ClassificarFolha({
   const [valor, setValor] = useState(atual)
   const [daMae, setDaMae] = useState(lancamento.perfil === 'mae')
   const [novaCategoria, setNovaCategoria] = useState('')
-  const [lembrar, setLembrar] = useState(!atual)
+  // Entrada não tem categoria nem fixa: só se marca de quem é (ex.: Pix da conta da mãe → entrada da mãe).
+  const ehEntrada = lancamento.valor > 0
+  const [lembrar, setLembrar] = useState(!atual && !ehEntrada)
   const [padrao, setPadrao] = useState(sugerirPadrao(lancamento.descricao))
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
 
   const padraoValido = !lembrar || (!!normalizar(padrao) && normalizar(lancamento.descricao).includes(normalizar(padrao)))
-  const escolheu = !!valor || !!novaCategoria.trim()
+  const escolheu = ehEntrada || !!valor || !!novaCategoria.trim()
 
   const salvar = async () => {
     setSalvando(true)
@@ -196,14 +198,14 @@ export function ClassificarFolha({
   }
 
   return (
-    <Folha titulo="Classificar" aoFechar={aoFechar}>
+    <Folha titulo={ehEntrada ? 'Entrada' : 'Classificar'} aoFechar={aoFechar}>
       <div className="resumo-lancamento">
         <strong>{lancamento.descricao}</strong>
         <span className="texto-secundario">
           {diaMes(lancamento.data)} · {formatarReais(Math.abs(lancamento.valor))}
         </span>
       </div>
-      <EscolhaDestino
+      {!ehEntrada && <EscolhaDestino
         categorias={categorias}
         fixas={fixas}
         perfil={daMae ? 'mae' : 'eu'}
@@ -214,7 +216,7 @@ export function ClassificarFolha({
         }}
         novaCategoria={novaCategoria}
         aoNovaCategoria={setNovaCategoria}
-      />
+      />}
       <label className="opcao">
         <input
           type="checkbox"
@@ -224,12 +226,12 @@ export function ClassificarFolha({
             if (valor.startsWith('f:')) setValor('') // a fixa escolhida pode ser do outro perfil
           }}
         />
-        Despesa da mãe
+        {ehEntrada ? 'Entrada da mãe (dinheiro dela, não conta nas suas entradas)' : 'Despesa da mãe'}
       </label>
-      <label className="opcao">
+      {!ehEntrada && <label className="opcao">
         <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
         Lembrar para os próximos lançamentos
-      </label>
+      </label>}
       {lembrar && (
         <>
           <input className="campo" value={padrao} onChange={(e) => setPadrao(e.target.value)} aria-label="Trecho da descrição" />
