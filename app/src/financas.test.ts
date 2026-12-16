@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { acharRegra, escalaDoEixo, fracaoClassificada, porSemana, resumirMes, sugerirPadrao, type Categoria, type Fixa, type Lancamento } from './financas.ts'
+import { acharRegra, escalaDoEixo, fracaoClassificada, porSemana, resumirMes, saidasDoDestino, sugerirPadrao, type Categoria, type Fixa, type Lancamento } from './financas.ts'
 import { diasEntre, formatarReais, lerReais, limitarDia, mesDaData, nomeDoMes, paraCampo, periodoDoMes, rotuloDoPeriodo, somarMeses, type Calendario } from './formatacao.ts'
 
 const padrao: Calendario = { fechamento: 21, exercicios: {} }
@@ -37,6 +37,20 @@ test('resumo do mês: fixas previstas, variáveis, não classificado e total', (
   assert.deepEqual(r.porCategoria.map((c) => [c.nome, c.total]), [['iFood', 4500], ['Açaí', 5000]].sort((a, b) => (b[1] as number) - (a[1] as number)))
   assert.equal(r.fixas.find((f) => f.fixa.id === 'cond')?.quitada, true)
   assert.equal(r.fixas.find((f) => f.fixa.id === 'gas')?.quitada, false)
+})
+
+test('lançamentos de uma categoria ou fixa: só saídas, a mais recente primeiro (bate com o total do resumo)', () => {
+  const lista = [
+    l({ id: 'a', data: '2026-03-02', valor: -3000, categoriaId: 'acai' }),
+    l({ id: 'b', data: '2026-03-09', valor: -2000, categoriaId: 'acai' }),
+    l({ id: 'c', valor: 1500, categoriaId: 'acai' }), // estorno: fora, como no resumo
+    l({ id: 'd', valor: -4500, categoriaId: 'ifood' }),
+    l({ id: 'e', valor: -110900, categoriaId: 'acai', fixaId: 'cond' }), // fixa não conta como variável
+  ]
+  const acai = saidasDoDestino(lista, { categoriaId: 'acai' })
+  assert.deepEqual(acai.map((x) => x.id), ['b', 'a'])
+  assert.equal(-acai.reduce((s, x) => s + x.valor, 0), resumirMes(lista, categorias, fixas).porCategoria.find((c) => c.id === 'acai')?.total)
+  assert.deepEqual(saidasDoDestino(lista, { fixaId: 'cond' }).map((x) => x.id), ['e'])
 })
 
 test('regras: padrão contido na descrição, o mais longo vence', () => {

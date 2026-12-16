@@ -142,7 +142,7 @@ function EscolhaDestino({
   )
 }
 
-function ClassificarFolha({
+export function ClassificarFolha({
   uid,
   lancamento,
   categorias,

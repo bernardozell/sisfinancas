@@ -1,11 +1,12 @@
-import { Bell, ChevronRight, CircleCheck, Receipt, Tag, TrendingDown, TrendingUp } from 'lucide-react'
+import { Bell, ChevronRight, CircleCheck, CircleHelp, Receipt, Tag, TrendingDown, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Anel, Carregando, ItemLista, Pagina, SeletorMes, SeletorPerfil } from '../components/Controles'
+import { Anel, Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPerfil } from '../components/Controles'
 import { useCategorias, useFixas, useLancamentosDoMes, useNaoClassificados } from '../dados'
 import { auth } from '../firebase'
-import { doPerfil, fracaoClassificada, resumirMes } from '../financas'
-import { formatarReais, formatarReaisCurto, mesAtual } from '../formatacao'
+import { classificado, doPerfil, fracaoClassificada, resumirMes, saidasDoDestino, type Lancamento } from '../financas'
+import { diaMes, formatarComSinal, formatarReais, formatarReaisCurto, mesAtual, nomeDoMes } from '../formatacao'
+import { ClassificarFolha } from './Lancamentos'
 import { usePerfil } from '../perfil'
 import { useUid } from '../useAuth'
 import { useCiclo } from '../useCiclo'
@@ -24,6 +25,9 @@ export function Resumo() {
   const categorias = useCategorias(uid)
   const fixas = useFixas(uid)
   const pendentes = useNaoClassificados(uid)
+  // Linha do resumo aberta (categoria ou fixa) e lançamento aberto para reclassificar.
+  const [detalhe, setDetalhe] = useState<{ titulo: string; categoriaId?: string; fixaId?: string } | null>(null)
+  const [aberto, setAberto] = useState<Lancamento | null>(null)
 
   const doMes = lancamentos && doPerfil(lancamentos, perfil)
   const r = doMes && categorias && fixas ? resumirMes(doMes, categorias, doPerfil(fixas, perfil)) : null
@@ -118,6 +122,7 @@ export function Resumo() {
                   subtitulo={quitada ? 'Pago' : pago > 0 ? `Pago ${formatarReaisCurto(pago)}` : 'Pendente'}
                   meio="Fixa"
                   valor={`-${formatarReaisCurto(fixa.valor)}`}
+                  aoClicar={() => setDetalhe({ titulo: fixa.nome, fixaId: fixa.id })}
                 />
               ))}
             </div>
@@ -137,6 +142,7 @@ export function Resumo() {
                   subtitulo={`${qtdVariaveis(c.id)} lançamento${qtdVariaveis(c.id) === 1 ? '' : 's'}`}
                   meio={r.variaveis ? `${Math.round((c.total / r.variaveis) * 100)}%` : ''}
                   valor={`-${formatarReais(c.total)}`}
+                  aoClicar={() => setDetalhe({ titulo: c.nome, categoriaId: c.id })}
                 />
               ))}
             </div>
@@ -149,6 +155,55 @@ export function Resumo() {
           )}
         </>
       )}
+
+      {detalhe && doMes && (
+        <DetalheFolha
+          titulo={`${detalhe.titulo} · ${nomeDoMes(mes)}`}
+          lancamentos={saidasDoDestino(doMes, detalhe)}
+          aoAbrir={setAberto}
+          aoFechar={() => setDetalhe(null)}
+        />
+      )}
+      {aberto && categorias && fixas && (
+        <ClassificarFolha uid={uid} lancamento={aberto} categorias={categorias} fixas={fixas} pendentes={pendentes ?? []} aoFechar={() => setAberto(null)} />
+      )}
     </Pagina>
+  )
+}
+
+/** Os lançamentos que formam uma linha do resumo; tocar num deles abre a reclassificação. */
+function DetalheFolha({
+  titulo,
+  lancamentos,
+  aoAbrir,
+  aoFechar,
+}: {
+  titulo: string
+  lancamentos: Lancamento[]
+  aoAbrir: (l: Lancamento) => void
+  aoFechar: () => void
+}) {
+  const total = -lancamentos.reduce((s, l) => s + l.valor, 0)
+  return (
+    <Folha titulo={titulo} aoFechar={aoFechar}>
+      <p className="texto-secundario">
+        {lancamentos.length === 0
+          ? 'Nenhum lançamento neste mês.'
+          : `${lancamentos.length} lançamento${lancamentos.length === 1 ? '' : 's'} · -${formatarReais(total)}. Toque num deles para reclassificar.`}
+      </p>
+      <div className="lista">
+        {lancamentos.map((l) => (
+          <ItemLista
+            key={l.id}
+            Icone={classificado(l) ? TrendingDown : CircleHelp}
+            tom="escuro"
+            titulo={l.descricao}
+            subtitulo={diaMes(l.data)}
+            valor={formatarComSinal(l.valor)}
+            aoClicar={() => aoAbrir(l)}
+          />
+        ))}
+      </div>
+    </Folha>
   )
 }

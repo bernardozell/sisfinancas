@@ -69,6 +69,13 @@ export function resumirMes(lancamentos: Lancamento[], categorias: Categoria[], f
 }
 
 /** Regras que casam com a descrição (padrão normalizado contido nela); a de padrão maior vence. */
+/** Saídas que compõem uma linha do resumo (categoria variável ou despesa fixa), da mais recente à mais antiga. */
+export function saidasDoDestino(lancamentos: Lancamento[], destino: { categoriaId?: string; fixaId?: string }): Lancamento[] {
+  return lancamentos
+    .filter((l) => l.valor < 0 && (destino.fixaId ? l.fixaId === destino.fixaId : !l.fixaId && l.categoriaId === destino.categoriaId))
+    .sort((a, b) => b.data.localeCompare(a.data) || a.valor - b.valor)
+}
+
 export function acharRegra(descricao: string, perfil: Perfil, regras: Regra[]): Regra | null {
   const alvo = ` ${normalizar(descricao)} `
   let melhor: Regra | null = null

@@ -25,7 +25,7 @@ Dois perfis no mesmo app, **Minhas** (`eu`) e **Mãe** (`mae`), **sob um único 
 1. **Importar:** o extrato (OFX ou CSV: extrato do Nubank, fatura do Nubank, genérico com Data/Descrição/Valor ou Débito/Crédito) chega pelo app (aba Importar) ou pelo MCP.
 2. A API descarta o que já foi importado (id estável: id do banco, ou data+valor+descrição+ordem), aplica as regras e grava.
 3. **Classificar** o que sobrou (aba Lançamentos → "Para classificar"; ou pelo Claude). Marcando "Lembrar", cria a regra e já aplica aos pendentes parecidos.
-4. **Resumo** do mês.
+4. **Resumo** do mês. Tocar numa despesa fixa ou numa categoria variável abre os lançamentos que a compõem (só saídas, da mais recente à mais antiga; a soma bate com o valor da linha); tocar num deles abre a reclassificação.
 
 ## MCP (Claude)
 
