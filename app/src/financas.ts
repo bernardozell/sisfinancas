@@ -1,4 +1,4 @@
-import { diasDoMes, normalizar } from './formatacao.ts'
+import { diasEntre, normalizar, periodoDoMes } from './formatacao.ts'
 
 export type Perfil = 'eu' | 'mae'
 export type FiltroPerfil = Perfil
@@ -104,12 +104,13 @@ export const MODELO_CATEGORIAS = ['Lazer', 'Alimentação', 'Moradia', 'Saúde',
 
 export type Semana = { rotulo: string; fixas: number; variaveis: number }
 
-/** Gasto classificado por semana do mês (dias 1–7, 8–14, 15–21, 22–28 e 29 em diante), em centavos positivos. */
-export function porSemana(lancamentos: Lancamento[], mes: string): Semana[] {
-  const semanas: Semana[] = Array.from({ length: Math.ceil(diasDoMes(mes) / 7) }, (_, i) => ({ rotulo: `${i + 1}ª sem.`, fixas: 0, variaveis: 0 }))
+/** Gasto classificado por semana do ciclo (7 dias a partir do primeiro dia; os últimos dias vão para a última semana), em centavos positivos. */
+export function porSemana(lancamentos: Lancamento[], mes: string, inicio: number): Semana[] {
+  const [de, ate] = periodoDoMes(mes, inicio)
+  const semanas: Semana[] = Array.from({ length: Math.ceil(diasEntre(de, ate) / 7) }, (_, i) => ({ rotulo: `${i + 1}ª sem.`, fixas: 0, variaveis: 0 }))
   for (const l of lancamentos) {
-    if (l.valor >= 0 || !l.data.startsWith(mes)) continue
-    const semana = semanas[Math.min(Math.floor((Number(l.data.slice(8, 10)) - 1) / 7), semanas.length - 1)]
+    if (l.valor >= 0 || l.data < de || l.data > ate) continue
+    const semana = semanas[Math.min(Math.floor((diasEntre(de, l.data) - 1) / 7), semanas.length - 1)]
     if (l.fixaId) semana.fixas -= l.valor
     else if (l.categoriaId) semana.variaveis -= l.valor
   }

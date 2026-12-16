@@ -1,5 +1,6 @@
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, ScrollRestoration } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
+import { CicloProvider } from './ciclo'
 import { Layout } from './components/Layout'
 import { Ajustes } from './pages/Ajustes'
 import { Analise } from './pages/Analise'
@@ -41,5 +42,9 @@ export default function App() {
   if (auth.status === 'carregando') return <div className="tela-centro" aria-busy="true" />
   if (auth.status === 'deslogado') return <Login />
   if (auth.status === 'nao-autorizado') return <SemAcesso />
-  return <RouterProvider router={roteador} />
+  return (
+    <CicloProvider>
+      <RouterProvider router={roteador} />
+    </CicloProvider>
+  )
 }

@@ -35,7 +35,41 @@ export function hojeIso(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-export const mesAtual = () => hojeIso().slice(0, 7)
+/** Dia em que o mês financeiro começa, se o usuário não escolheu outro (a renda cai no dia 21). */
+export const DIA_INICIO_PADRAO = 21
+
+/** Dia de início válido (1 a 28: existe em todo mês). */
+export const limitarDia = (dia: unknown) => Math.min(28, Math.max(1, Math.round(Number(dia)) || DIA_INICIO_PADRAO))
+
+/** Ciclo ('AAAA-MM', o mês em que ele COMEÇA) a que uma data pertence. Início 1 = mês do calendário. */
+export function mesDaData(dataIso: string, inicio: number): string {
+  const mes = dataIso.slice(0, 7)
+  return Number(dataIso.slice(8, 10)) >= inicio ? mes : somarMeses(mes, -1)
+}
+
+export const mesAtual = (inicio: number) => mesDaData(hojeIso(), inicio)
+
+/**
+ * Primeiro e último dia do ciclo. Com início no dia 21, '2026-12' vai de 2026-12-21 a 2027-01-20.
+ * Mesma regra da API (`periodoDoMes` em api/src/dominio.ts).
+ */
+export function periodoDoMes(mes: string, inicio: number): [string, string] {
+  if (inicio === 1) return [`${mes}-01`, `${mes}-${pad(diasDoMes(mes))}`]
+  return [`${mes}-${pad(inicio)}`, `${somarMeses(mes, 1)}-${pad(inicio - 1)}`]
+}
+
+/** "21/12 – 20/01"; vazio quando o ciclo é o mês do calendário (o nome do mês já diz tudo). */
+export function rotuloDoPeriodo(mes: string, inicio: number): string {
+  if (inicio === 1) return ''
+  const [de, ate] = periodoDoMes(mes, inicio)
+  return `${diaMes(de)} – ${diaMes(ate)}`
+}
+
+/** Dias corridos de `de` até `ate` (AAAA-MM-DD), contando o primeiro. */
+export function diasEntre(de: string, ate: string): number {
+  const t = (d: string) => Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)))
+  return Math.round((t(ate) - t(de)) / 86_400_000) + 1
+}
 
 /** Soma (ou subtrai) meses de 'AAAA-MM'. */
 export function somarMeses(mes: string, delta: number): string {

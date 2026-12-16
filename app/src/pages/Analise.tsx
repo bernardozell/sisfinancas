@@ -8,13 +8,15 @@ import { doPerfil, porSemana } from '../financas'
 import { formatarComSinal, mesAtual, diaMes } from '../formatacao'
 import { usePerfil } from '../perfil'
 import { useUid } from '../useAuth'
+import { useCiclo } from '../useCiclo'
 
 export function Analise() {
   const uid = useUid()
   const voltar = useNavigate()
   const { perfil } = usePerfil()
-  const [mes, setMes] = useState(mesAtual())
-  const lancamentos = useLancamentosDoMes(uid, mes)
+  const { inicio } = useCiclo()
+  const [mes, setMes] = useState(mesAtual(inicio))
+  const lancamentos = useLancamentosDoMes(uid, mes, inicio)
   const categorias = useCategorias(uid)
   const fixas = useFixas(uid)
   const aClassificar = doPerfil(useNaoClassificados(uid) ?? [], perfil).length
@@ -47,7 +49,7 @@ export function Analise() {
         <Carregando />
       ) : (
         <>
-          <GraficoSemanas semanas={porSemana(doMes, mes)} />
+          <GraficoSemanas semanas={porSemana(doMes, mes, inicio)} />
           <h2 className="secao">Maiores gastos do mês</h2>
           {maiores.length === 0 ? (
             <p className="texto-secundario">Nenhum gasto neste mês.</p>

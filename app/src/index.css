@@ -608,6 +608,18 @@ h3 {
   font-weight: 500;
 }
 
+.seletor-mes-nome {
+  text-align: center;
+  line-height: 1.2;
+}
+
+.seletor-mes-nome small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
 .seletor-mes button {
   display: grid;
   place-items: center;
@@ -631,6 +643,10 @@ h3 {
 
 .seletor-mes button:disabled {
   opacity: 0.35;
+}
+
+.campo-curto {
+  width: 80px;
 }
 
 .campo {

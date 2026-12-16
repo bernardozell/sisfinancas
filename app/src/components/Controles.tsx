@@ -2,7 +2,8 @@ import type { LucideIcon } from 'lucide-react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { NOME_PERFIL, type FiltroPerfil } from '../financas'
-import { mesAtual, nomeDoMes, somarMeses } from '../formatacao'
+import { mesAtual, nomeDoMes, rotuloDoPeriodo, somarMeses } from '../formatacao'
+import { useCiclo } from '../useCiclo'
 import { usePerfil } from '../perfil'
 
 /**
@@ -43,13 +44,18 @@ export function SeletorPerfil() {
 
 /** `naFaixa`: versão clara, para usar sobre a faixa de cor do topo. */
 export function SeletorMes({ mes, aoMudar, naFaixa = false }: { mes: string; aoMudar: (mes: string) => void; naFaixa?: boolean }) {
+  const { inicio } = useCiclo()
+  const periodo = rotuloDoPeriodo(mes, inicio)
   return (
     <div className={naFaixa ? 'seletor-mes na-faixa' : 'seletor-mes'}>
       <button aria-label="Mês anterior" onClick={() => aoMudar(somarMeses(mes, -1))}>
         <ChevronLeft size={20} />
       </button>
-      <span>{nomeDoMes(mes)}</span>
-      <button aria-label="Próximo mês" disabled={mes >= mesAtual()} onClick={() => aoMudar(somarMeses(mes, 1))}>
+      <span className="seletor-mes-nome">
+        {nomeDoMes(mes)}
+        {periodo && <small>{periodo}</small>}
+      </span>
+      <button aria-label="Próximo mês" disabled={mes >= mesAtual(inicio)} onClick={() => aoMudar(somarMeses(mes, 1))}>
         <ChevronRight size={20} />
       </button>
     </div>

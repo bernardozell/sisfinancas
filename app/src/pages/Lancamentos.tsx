@@ -16,17 +16,19 @@ import { classificado, doPerfil, sugerirPadrao, type Categoria, type Fixa, type 
 import { diaMes, formatarComSinal, formatarReais, hojeIso, lerReais, mesAtual, normalizar } from '../formatacao'
 import { usePerfil } from '../perfil'
 import { useUid } from '../useAuth'
+import { useCiclo } from '../useCiclo'
 
 export function Lancamentos() {
   const uid = useUid()
   const { perfil } = usePerfil()
   const [aba, setAba] = useState<'pendentes' | 'mes'>('pendentes')
-  const [mes, setMes] = useState(mesAtual())
+  const { inicio } = useCiclo()
+  const [mes, setMes] = useState(mesAtual(inicio))
   const [aberto, setAberto] = useState<Lancamento | null>(null)
   const [novo, setNovo] = useState(false)
 
   const pendentes = useNaoClassificados(uid)
-  const doMes = useLancamentosDoMes(uid, mes)
+  const doMes = useLancamentosDoMes(uid, mes, inicio)
   const categorias = useCategorias(uid)
   const fixas = useFixas(uid)
 

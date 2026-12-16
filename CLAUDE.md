@@ -46,5 +46,6 @@ Toda funcionalidade sai com a documentação no mesmo commit: spec em `docs/spec
 - **Dados:** Firestore, sempre sob `usuarios/{uid}/...` (`lancamentos`, `categorias`, `fixas`, `regras`). Valores em **centavos** (negativo = saída). Cada registro tem `perfil`: `eu` ou `mae` — os dois perfis ficam sob o mesmo login (o do desenvolvedor); o app só troca entre eles.
 - **Acesso:** só e-mails de `firestore.rules`, espelhados em `EMAILS_AUTORIZADOS` no `.env` da VPS — alterar os dois juntos.
 - **API (`api/`):** Hono em Node. `/api/extratos/importar` (login Firebase) e `/mcp` (chave fixa `MCP_TOKEN`). Grava no Firestore com a conta de serviço.
-- **Regras duplicadas de propósito:** `api/src/resumo.ts` ↔ `app/src/financas.ts`, e `normalizar` em `api/src/dominio.ts` ↔ `app/src/formatacao.ts`. Mudou um, mude o outro.
+- **Mês financeiro:** começa no dia `usuarios/{uid}.diaInicioMes` (padrão 21) e leva o nome do mês em que começa; nunca assuma o mês do calendário (`periodoDoMes`, `mesDaData`).
+- **Regras duplicadas de propósito:** `api/src/resumo.ts` ↔ `app/src/financas.ts`, `normalizar`, `periodoDoMes`, `mesDaData` e `limitarDia` em `api/src/dominio.ts` ↔ `app/src/formatacao.ts`. Mudou um, mude o outro.
 - **Privacidade:** nunca registrar em log o conteúdo de extratos nem descrições de lançamentos.

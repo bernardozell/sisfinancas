@@ -65,7 +65,35 @@ export function idsDosMovimentos(perfil: Perfil, movimentos: Movimento[]): strin
 
 export const mesDe = (dataIso: string) => dataIso.slice(0, 7)
 
-/** Primeiro e último dia do mês 'AAAA-MM', para consultas por intervalo de datas. */
-export function intervaloDoMes(mes: string): [string, string] {
-  return [`${mes}-01`, `${mes}-31`]
+/** Dia em que o mês financeiro começa, se o usuário não escolheu outro (a renda cai no dia 21). */
+export const DIA_INICIO_PADRAO = 21
+
+/** Dia de início válido (1 a 28: existe em todo mês). */
+export const limitarDia = (dia: unknown) => Math.min(28, Math.max(1, Math.round(Number(dia)) || DIA_INICIO_PADRAO))
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+function somarMeses(mes: string, delta: number): string {
+  const [a, m] = mes.split('-').map(Number)
+  const total = a * 12 + (m - 1) + delta
+  return `${Math.floor(total / 12)}-${pad((total % 12) + 1)}`
+}
+
+/**
+ * Primeiro e último dia do ciclo 'AAAA-MM' (o mês em que ele COMEÇA). Com início no dia 21,
+ * '2026-12' vai de 2026-12-21 a 2027-01-20. Início 1 = mês do calendário.
+ * Mesma regra do app (`periodoDoMes` em app/src/formatacao.ts).
+ */
+export function periodoDoMes(mes: string, inicio: number): [string, string] {
+  if (inicio === 1) {
+    const [a, m] = mes.split('-').map(Number)
+    return [`${mes}-01`, `${mes}-${pad(new Date(a, m, 0).getDate())}`]
+  }
+  return [`${mes}-${pad(inicio)}`, `${somarMeses(mes, 1)}-${pad(inicio - 1)}`]
+}
+
+/** Ciclo ('AAAA-MM') a que uma data pertence. */
+export function mesDaData(dataIso: string, inicio: number): string {
+  const mes = dataIso.slice(0, 7)
+  return Number(dataIso.slice(8, 10)) >= inicio ? mes : somarMeses(mes, -1)
 }

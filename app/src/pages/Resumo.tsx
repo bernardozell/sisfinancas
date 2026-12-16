@@ -8,6 +8,7 @@ import { doPerfil, fracaoClassificada, resumirMes } from '../financas'
 import { formatarReais, formatarReaisCurto, mesAtual } from '../formatacao'
 import { usePerfil } from '../perfil'
 import { useUid } from '../useAuth'
+import { useCiclo } from '../useCiclo'
 
 const saudacao = () => {
   const h = new Date().getHours()
@@ -17,8 +18,9 @@ const saudacao = () => {
 export function Resumo() {
   const uid = useUid()
   const { perfil } = usePerfil()
-  const [mes, setMes] = useState(mesAtual())
-  const lancamentos = useLancamentosDoMes(uid, mes)
+  const { inicio } = useCiclo()
+  const [mes, setMes] = useState(mesAtual(inicio))
+  const lancamentos = useLancamentosDoMes(uid, mes, inicio)
   const categorias = useCategorias(uid)
   const fixas = useFixas(uid)
   const pendentes = useNaoClassificados(uid)

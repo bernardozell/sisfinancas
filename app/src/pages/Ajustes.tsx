@@ -5,10 +5,12 @@ import { criarCategoria, criarVarios, excluirCategoria, excluirRegra, renomearCa
 import { auth } from '../firebase'
 import { MODELO_CATEGORIAS } from '../financas'
 import { useAuth, useUid } from '../useAuth'
+import { useCiclo } from '../useCiclo'
 
 export function Ajustes() {
   const uid = useUid()
   const { sair } = useAuth()
+  const { inicio, definirInicio } = useCiclo()
   const categorias = useCategorias(uid)
   const regras = useRegras(uid)
   const fixas = useFixas(uid)
@@ -33,6 +35,22 @@ export function Ajustes() {
 
   return (
     <Pagina titulo="Ajustes">
+      <h2 className="secao">Mês financeiro</h2>
+      <label className="cartao linha" htmlFor="dia-inicio">
+        <span className="grow">O mês começa no dia</span>
+        <select id="dia-inicio" className="campo campo-curto" value={inicio} onChange={(e) => definirInicio(Number(e.target.value))}>
+          {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="texto-secundario">
+        {inicio === 1
+          ? 'O mês vai do dia 1 ao último dia, como no calendário.'
+          : `Cada mês vai do dia ${inicio} ao dia ${inicio - 1} do mês seguinte e leva o nome do mês em que começa. Use o dia em que a sua renda cai, para o salário e as compras do cartão ficarem no mesmo ciclo.`}
+      </p>
 
       <h2 className="secao">Categorias (despesas variáveis)</h2>
       {categorias.length === 0 && (

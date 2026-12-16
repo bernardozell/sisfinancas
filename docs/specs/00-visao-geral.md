@@ -10,6 +10,8 @@ Dois perfis no mesmo app, **Minhas** (`eu`) e **Mãe** (`mae`), **sob um único 
 
 **Como o perfil é atribuído:** as compras dos dois saem do cartão do desenvolvedor, então **toda importação entra como `eu`**. A compra da mãe é marcada depois com o checkbox **Despesa da mãe**, ao classificar ou ao criar um lançamento à mão (no MCP: `mae: true` em `classificar_lancamento`). Marcar move o lançamento para o perfil Mãe; desmarcar devolve para Minhas. Não existe "Todas": o seletor Minhas/Mãe é só um filtro de visualização.
 
+**Mês financeiro (ciclo):** o "mês" do app não é o do calendário. A renda cai no dia 21 e as compras do cartão vão do dia 22 até o fechamento seguinte, então o mês começa no **dia de início** escolhido em *Ajustes → Mês financeiro* (padrão **21**, guardado em `usuarios/{uid}.diaInicioMes`, de 1 a 28; 1 = mês do calendário). O ciclo leva o nome do mês em que **começa**: dezembro = 21/12 a 20/01. Vale para Resumo, Lançamentos, Análise (semanas contadas a partir do primeiro dia do ciclo), despesas fixas pagas e para o MCP (`resumo_mes` recebe o mês em que o ciclo começa). Os lançamentos mantêm a data real; só o agrupamento muda, então trocar o dia não perde nada.
+
 ## Conceitos
 
 - **Lançamento:** uma linha do extrato (ou digitada). Valor em centavos, negativo = saída. Entrada (positivo) não é despesa e nunca fica "pendente".
