@@ -5,16 +5,17 @@ import { criarCategoria, criarVarios, excluirCategoria, excluirRegra, renomearCa
 import { auth } from '../firebase'
 import { MODELO_CATEGORIAS } from '../financas'
 import { diaMes, periodoDoMes } from '../formatacao'
-import { useAuth, useUid } from '../useAuth'
+import { useAuth } from '../useAuth'
 import { useCiclo } from '../useCiclo'
+import { useEspaco } from '../perfil'
 
 export function Ajustes() {
-  const uid = useUid()
+  const esp = useEspaco()
   const { sair } = useAuth()
   const { cal, definirFechamento } = useCiclo()
-  const categorias = useCategorias(uid)
-  const regras = useRegras(uid)
-  const fixas = useFixas(uid)
+  const categorias = useCategorias(esp)
+  const regras = useRegras(esp)
+  const fixas = useFixas(esp)
   const [nova, setNova] = useState('')
 
   if (!categorias || !regras || !fixas) return <Carregando />
@@ -22,16 +23,16 @@ export function Ajustes() {
 
   const adicionar = async () => {
     if (!nova.trim()) return
-    await criarCategoria(uid, nova)
+    await criarCategoria(esp, nova)
     setNova('')
   }
   const renomear = async (id: string, atual: string) => {
     const nome = window.prompt('Novo nome da categoria', atual)
-    if (nome?.trim()) await renomearCategoria(uid, id, nome)
+    if (nome?.trim()) await renomearCategoria(esp, id, nome)
   }
   const remover = async (id: string, nome: string) => {
     if (!window.confirm(`Excluir a categoria "${nome}"? Os lançamentos dela voltam para "sem classificação".`)) return
-    await excluirCategoria(uid, id, regras)
+    await excluirCategoria(esp, id, regras)
   }
 
   return (
@@ -57,7 +58,7 @@ export function Ajustes() {
 
       <h2 className="secao">Categorias (despesas variáveis)</h2>
       {categorias.length === 0 && (
-        <button className="botao-secundario" onClick={() => criarVarios(uid, 'categorias', MODELO_CATEGORIAS.map((nome) => ({ nome })))}>
+        <button className="botao-secundario" onClick={() => criarVarios(esp, 'categorias', MODELO_CATEGORIAS.map((nome) => ({ nome })))}>
           Carregar as sugeridas (Lazer, Alimentação, Moradia, Saúde, Diversos)
         </button>
       )}
@@ -91,7 +92,7 @@ export function Ajustes() {
                 <strong>{r.padrao}</strong>
                 <small className="texto-secundario"> → {nomeDe.get(r.categoriaId ?? r.fixaId ?? '') ?? 'removida'}</small>
               </span>
-              <button className="icone-botao" aria-label={`Excluir regra ${r.padrao}`} onClick={() => excluirRegra(uid, r.id)}>
+              <button className="icone-botao" aria-label={`Excluir regra ${r.padrao}`} onClick={() => excluirRegra(esp, r.id)}>
                 <Trash2 size={18} />
               </button>
             </li>

@@ -1,21 +1,18 @@
 import { Plus, Receipt } from 'lucide-react'
 import { useState } from 'react'
-import { Carregando, Folha, ItemLista, Pagina, SeletorPerfil, Vazio } from '../components/Controles'
+import { Carregando, Folha, ItemLista, Pagina, Vazio } from '../components/Controles'
 import { atualizarFixa, criarFixa, criarVarios, excluirFixa, useFixas, useRegras } from '../dados'
-import { doPerfil, MODELO_FIXAS, NOME_PERFIL, type Fixa, type Perfil, type Regra } from '../financas'
+import { MODELO_FIXAS, type Fixa, type Regra } from '../financas'
 import { formatarReais, formatarReaisCurto, lerReais, paraCampo } from '../formatacao'
-import { usePerfil } from '../perfil'
-import { useUid } from '../useAuth'
+import { useEspaco } from '../perfil'
 
 export function Fixas() {
-  const uid = useUid()
-  const { perfil } = usePerfil()
-  const fixas = useFixas(uid)
-  const regras = useRegras(uid) ?? []
+  const esp = useEspaco()
+  const fixas = useFixas(esp)
+  const regras = useRegras(esp) ?? []
   const [editando, setEditando] = useState<Fixa | 'nova' | null>(null)
-  const perfilAtivo: Perfil = perfil
 
-  const lista = fixas && doPerfil(fixas, perfil)
+  const lista = fixas
   const total = (lista ?? []).filter((f) => f.ativa).reduce((s, f) => s + f.valor, 0)
 
   return (
@@ -27,13 +24,12 @@ export function Fixas() {
         </button>
       }
     >
-      <SeletorPerfil />
       {!lista ? (
         <Carregando />
       ) : lista.length === 0 ? (
         <Vazio titulo="Nenhuma despesa fixa" texto="Cadastre as contas que se repetem todo mês: condomínio, energia, plano de saúde…">
-          <button className="botao-secundario" onClick={() => criarVarios(uid, 'fixas', MODELO_FIXAS.map((f) => ({ ...f, perfil: perfilAtivo, ativa: true })))}>
-            Carregar as da planilha ({NOME_PERFIL[perfilAtivo]})
+          <button className="botao-secundario" onClick={() => criarVarios(esp, 'fixas', MODELO_FIXAS.map((f) => ({ ...f, ativa: true })))}>
+            Carregar as da planilha
           </button>
         </Vazio>
       ) : (
@@ -57,27 +53,26 @@ export function Fixas() {
           </div>
         </>
       )}
-      {editando && <FormFixa uid={uid} regras={regras} fixa={editando === 'nova' ? null : editando} perfilInicial={perfilAtivo} aoFechar={() => setEditando(null)} />}
+      {editando && <FormFixa esp={esp} regras={regras} fixa={editando === 'nova' ? null : editando} aoFechar={() => setEditando(null)} />}
     </Pagina>
   )
 }
 
-function FormFixa({ uid, regras, fixa, perfilInicial, aoFechar }: { uid: string; regras: Regra[]; fixa: Fixa | null; perfilInicial: Perfil; aoFechar: () => void }) {
+function FormFixa({ esp, regras, fixa, aoFechar }: { esp: string; regras: Regra[]; fixa: Fixa | null; aoFechar: () => void }) {
   const [nome, setNome] = useState(fixa?.nome ?? '')
   const [valorTexto, setValorTexto] = useState(fixa ? paraCampo(fixa.valor) : '')
-  const [perfil, setPerfil] = useState<Perfil>(fixa?.perfil ?? perfilInicial)
   const [ativa, setAtiva] = useState(fixa?.ativa ?? true)
   const centavos = lerReais(valorTexto)
 
   const salvar = async () => {
     if (centavos === null) return
-    const dados = { nome: nome.trim(), valor: centavos, perfil, ativa }
-    await (fixa ? atualizarFixa(uid, fixa.id, dados) : criarFixa(uid, dados))
+    const dados = { nome: nome.trim(), valor: centavos, ativa }
+    await (fixa ? atualizarFixa(esp, fixa.id, dados) : criarFixa(esp, dados))
     aoFechar()
   }
   const excluir = async () => {
     if (!fixa || !window.confirm(`Excluir "${fixa.nome}"? Os lançamentos já classificados nela ficam sem classificação.`)) return
-    await excluirFixa(uid, fixa.id, regras)
+    await excluirFixa(esp, fixa.id, regras)
     aoFechar()
   }
 
@@ -85,13 +80,6 @@ function FormFixa({ uid, regras, fixa, perfilInicial, aoFechar }: { uid: string;
     <Folha titulo={fixa ? 'Editar despesa fixa' : 'Nova despesa fixa'} aoFechar={aoFechar}>
       <input className="campo" placeholder="Nome (ex.: Condomínio)" value={nome} onChange={(e) => setNome(e.target.value)} />
       <input className="campo" inputMode="decimal" placeholder="Valor mensal (R$)" value={valorTexto} onChange={(e) => setValorTexto(e.target.value)} />
-      <div className="segmentado">
-        {(['eu', 'mae'] as const).map((p) => (
-          <button key={p} className={perfil === p ? 'ativo' : ''} onClick={() => setPerfil(p)}>
-            {NOME_PERFIL[p]}
-          </button>
-        ))}
-      </div>
       <label className="opcao">
         <input type="checkbox" checked={ativa} onChange={(e) => setAtiva(e.target.checked)} />
         Ativa (entra no total do mês)

@@ -10,6 +10,7 @@ import { Lancamentos } from './pages/Lancamentos'
 import { Login } from './pages/Login'
 import { Resumo } from './pages/Resumo'
 import { SemAcesso } from './pages/SemAcesso'
+import { usePerfil } from './perfil'
 import { useAuth } from './useAuth'
 
 function Raiz() {
@@ -39,11 +40,13 @@ const roteador = createBrowserRouter(
 
 export default function App() {
   const auth = useAuth()
+  const { perfil } = usePerfil()
   if (auth.status === 'carregando') return <div className="tela-centro" aria-busy="true" />
   if (auth.status === 'deslogado') return <Login />
   if (auth.status === 'nao-autorizado') return <SemAcesso />
   return (
-    <CicloProvider>
+    // key: trocar de pessoa remonta as telas (cada uma lê só o espaço dela; nada do outro perfil fica na tela).
+    <CicloProvider key={perfil}>
       <RouterProvider router={roteador} />
     </CicloProvider>
   )

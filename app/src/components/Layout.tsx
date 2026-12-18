@@ -1,7 +1,7 @@
 import { ArrowLeftRight, FileUp, House, ListChecks, Settings } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { useNaoClassificados } from '../dados'
-import { useUid } from '../useAuth'
+import { useEspaco } from '../perfil'
 
 const ABAS = [
   { para: '/', Icone: House, nome: 'Resumo' },
@@ -12,8 +12,8 @@ const ABAS = [
 ]
 
 export function Layout() {
-  const uid = useUid()
-  const pendentes = useNaoClassificados(uid)?.length ?? 0
+  const esp = useEspaco()
+  const pendentes = useNaoClassificados(esp)?.length ?? 0
   return (
     <div className="layout">
       <main className="conteudo">

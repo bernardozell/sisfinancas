@@ -13,14 +13,13 @@ import {
   useLancamentosDoMes,
   useNaoClassificados,
 } from '../dados'
-import { classificado, sugerirPadrao, type Categoria, type Fixa, type Lancamento, type Perfil } from '../financas'
+import { classificado, sugerirPadrao, type Categoria, type Fixa, type Lancamento } from '../financas'
 import { diaMes, formatarComSinal, formatarReais, hojeIso, lerReais, mesAtual, normalizar } from '../formatacao'
-import { usePerfil } from '../perfil'
-import { useUid } from '../useAuth'
+import { useEspaco } from '../perfil'
 import { useCiclo } from '../useCiclo'
 
 export function Lancamentos() {
-  const uid = useUid()
+  const esp = useEspaco()
   const [aba, setAba] = useState<'pendentes' | 'mes'>('pendentes')
   const { cal } = useCiclo()
   const [mes, setMes] = useState(mesAtual(cal))
@@ -30,13 +29,12 @@ export function Lancamentos() {
   const [selecao, setSelecao] = useState<Set<string> | null>(null)
   const [excluindo, setExcluindo] = useState(false)
 
-  const pendentes = useNaoClassificados(uid)
-  const doMes = useLancamentosDoMes(uid, mes, cal)
-  const categorias = useCategorias(uid)
-  const fixas = useFixas(uid)
+  const pendentes = useNaoClassificados(esp)
+  const doMes = useLancamentosDoMes(esp, mes, cal)
+  const categorias = useCategorias(esp)
+  const fixas = useFixas(esp)
 
   const lista = aba === 'pendentes' ? pendentes : doMes
-  // Seus e da mãe na mesma lista: os dela aparecem em marrom (ItemLista daMae).
   const filtrada = lista
   const nomes = new Map([...(categorias ?? []).map((c) => [c.id, c.nome] as const), ...(fixas ?? []).map((f) => [f.id, f.nome] as const)])
   const qtdPendentes = (pendentes ?? []).length
@@ -56,7 +54,7 @@ export function Lancamentos() {
     if (!window.confirm(`Excluir ${n} lançamento${n === 1 ? '' : 's'}? Reimportar o extrato não os traz de volta.`)) return
     setExcluindo(true)
     try {
-      await excluirLancamentos(uid, [...selecao])
+      await excluirLancamentos(esp, [...selecao])
       setSelecao(null)
     } catch {
       window.alert('Não foi possível excluir agora. Tente de novo.')
@@ -78,10 +76,7 @@ export function Lancamentos() {
         </button>
       }
     >
-      <div className="linha-legenda">
-        <p className="texto-secundario legenda-mae">
-          <span className="ponto-mae" aria-hidden /> Da mãe em marrom
-        </p>
+      <div className="linha-acoes">
         {selecao ? (
           <span className="acoes-selecao">
             <button className="botao-texto" onClick={() => setSelecao(todosMarcados ? new Set() : new Set(visiveis.map((l) => l.id)))}>
@@ -136,7 +131,6 @@ export function Lancamentos() {
               meio={l.valor > 0 ? 'Entrada' : classificado(l) ? (nomes.get(l.categoriaId ?? l.fixaId ?? '') ?? 'Removida') : 'Classificar'}
               valor={formatarComSinal(l.valor)}
               aoClicar={() => (selecao ? alternar(l.id) : setAberto(l))}
-              daMae={l.perfil === 'mae'}
               selecionado={selecao?.has(l.id)}
             />
           ))}
@@ -153,9 +147,9 @@ export function Lancamentos() {
       )}
 
       {aberto && categorias && fixas && (
-        <ClassificarFolha uid={uid} lancamento={aberto} categorias={categorias} fixas={fixas} pendentes={pendentes ?? []} aoFechar={() => setAberto(null)} />
+        <ClassificarFolha esp={esp} lancamento={aberto} categorias={categorias} fixas={fixas} pendentes={pendentes ?? []} aoFechar={() => setAberto(null)} />
       )}
-      {novo && categorias && fixas && <NovoLancamentoFolha uid={uid} categorias={categorias} fixas={fixas} aoFechar={() => setNovo(false)} />}
+      {novo && categorias && fixas && <NovoLancamentoFolha esp={esp} categorias={categorias} fixas={fixas} aoFechar={() => setNovo(false)} />}
     </Pagina>
   )
 }
@@ -164,7 +158,6 @@ export function Lancamentos() {
 function EscolhaDestino({
   categorias,
   fixas,
-  perfil,
   valor,
   aoMudar,
   novaCategoria,
@@ -172,7 +165,6 @@ function EscolhaDestino({
 }: {
   categorias: Categoria[]
   fixas: Fixa[]
-  perfil: Perfil
   valor: string
   aoMudar: (v: string) => void
   novaCategoria: string
@@ -201,27 +193,27 @@ function EscolhaDestino({
       <h3 className="rotulo">Despesa fixa</h3>
       <div className="chips">
         {fixas
-          .filter((f) => f.ativa && f.perfil === perfil)
+          .filter((f) => f.ativa)
           .map((f) => (
             <button key={f.id} className={valor === `f:${f.id}` ? 'chip ativo' : 'chip'} onClick={() => aoMudar(`f:${f.id}`)}>
               {f.nome}
             </button>
           ))}
-        {!fixas.some((f) => f.ativa && f.perfil === perfil) && <span className="texto-secundario">Nenhuma fixa cadastrada para este perfil.</span>}
+        {!fixas.some((f) => f.ativa) && <span className="texto-secundario">Nenhuma fixa cadastrada.</span>}
       </div>
     </>
   )
 }
 
 export function ClassificarFolha({
-  uid,
+  esp,
   lancamento,
   categorias,
   fixas,
   pendentes,
   aoFechar,
 }: {
-  uid: string
+  esp: string
   lancamento: Lancamento
   categorias: Categoria[]
   fixas: Fixa[]
@@ -230,9 +222,8 @@ export function ClassificarFolha({
 }) {
   const atual = lancamento.categoriaId ? `c:${lancamento.categoriaId}` : lancamento.fixaId ? `f:${lancamento.fixaId}` : ''
   const [valor, setValor] = useState(atual)
-  const [daMae, setDaMae] = useState(lancamento.perfil === 'mae')
   const [novaCategoria, setNovaCategoria] = useState('')
-  // Entrada não tem categoria nem fixa: só se marca de quem é (ex.: Pix da conta da mãe → entrada da mãe).
+  // Entrada não tem categoria nem fixa: a folha só mostra o lançamento (e permite excluir).
   const ehEntrada = lancamento.valor > 0
   const [lembrar, setLembrar] = useState(!atual && !ehEntrada)
   const [padrao, setPadrao] = useState(sugerirPadrao(lancamento.descricao))
@@ -250,11 +241,11 @@ export function ClassificarFolha({
       const fixaId = valor.startsWith('f:') ? valor.slice(2) : null
       if (novaCategoria.trim()) {
         const existente = categorias.find((c) => normalizar(c.nome) === normalizar(novaCategoria))
-        categoriaId = existente?.id ?? (await criarCategoria(uid, novaCategoria))
+        categoriaId = existente?.id ?? (await criarCategoria(esp, novaCategoria))
       }
       const destino = { categoriaId, fixaId }
-      await classificarLancamento(uid, lancamento.id, { ...destino, perfil: daMae ? 'mae' : 'eu' })
-      if (lembrar) await criarRegraEAplicar(uid, padrao, destino, pendentes.filter((p) => p.id !== lancamento.id))
+      await classificarLancamento(esp, lancamento.id, destino)
+      if (lembrar) await criarRegraEAplicar(esp, padrao, destino, pendentes.filter((p) => p.id !== lancamento.id))
       aoFechar()
     } catch {
       setErro('Não foi possível salvar. Tente de novo.')
@@ -264,13 +255,13 @@ export function ClassificarFolha({
 
   const excluir = async () => {
     if (!window.confirm('Excluir este lançamento?')) return
-    await excluirLancamento(uid, lancamento.id)
+    await excluirLancamento(esp, lancamento.id)
     aoFechar()
   }
 
   return (
     <Folha titulo={ehEntrada ? 'Entrada' : 'Classificar'} aoFechar={aoFechar}>
-      <div className={daMae ? 'resumo-lancamento da-mae' : 'resumo-lancamento'}>
+      <div className="resumo-lancamento">
         <strong>{lancamento.descricao}</strong>
         <span className="texto-secundario">
           {diaMes(lancamento.data)} · {formatarReais(Math.abs(lancamento.valor))}
@@ -279,7 +270,6 @@ export function ClassificarFolha({
       {!ehEntrada && <EscolhaDestino
         categorias={categorias}
         fixas={fixas}
-        perfil={daMae ? 'mae' : 'eu'}
         valor={valor}
         aoMudar={(v) => {
           setValor(v)
@@ -288,17 +278,6 @@ export function ClassificarFolha({
         novaCategoria={novaCategoria}
         aoNovaCategoria={setNovaCategoria}
       />}
-      <label className="opcao">
-        <input
-          type="checkbox"
-          checked={daMae}
-          onChange={(e) => {
-            setDaMae(e.target.checked)
-            if (valor.startsWith('f:')) setValor('') // a fixa escolhida pode ser do outro perfil
-          }}
-        />
-        {ehEntrada ? 'Entrada da mãe (dinheiro dela, não conta nas suas entradas)' : 'Despesa da mãe'}
-      </label>
       {!ehEntrada && <label className="opcao">
         <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
         Lembrar para os próximos lançamentos
@@ -314,9 +293,11 @@ export function ClassificarFolha({
         </>
       )}
       {erro && <p className="erro">{erro}</p>}
-      <button className="botao-primario" disabled={!escolheu || !padraoValido || salvando} onClick={salvar}>
-        Salvar
-      </button>
+      {!ehEntrada && (
+        <button className="botao-primario" disabled={!escolheu || !padraoValido || salvando} onClick={salvar}>
+          Salvar
+        </button>
+      )}
       <button className="botao-perigo" onClick={excluir}>
         <Trash2 size={18} /> Excluir lançamento
       </button>
@@ -324,10 +305,7 @@ export function ClassificarFolha({
   )
 }
 
-function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string; categorias: Categoria[]; fixas: Fixa[]; aoFechar: () => void }) {
-  const { perfil: perfilGlobal } = usePerfil()
-  const [daMae, setDaMae] = useState(perfilGlobal === 'mae')
-  const perfil: Perfil = daMae ? 'mae' : 'eu'
+function NovoLancamentoFolha({ esp, categorias, fixas, aoFechar }: { esp: string; categorias: Categoria[]; fixas: Fixa[]; aoFechar: () => void }) {
   const [tipo, setTipo] = useState<'gasto' | 'entrada'>('gasto')
   const [descricao, setDescricao] = useState('')
   const [valorTexto, setValorTexto] = useState('')
@@ -344,16 +322,15 @@ function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string
     setSalvando(true)
     if (tipo === 'entrada') {
       // Entrada não é despesa: entra positiva e sem categoria nem fixa (nunca fica pendente).
-      await criarLancamentoManual(uid, { perfil, data, descricao: descricao.trim(), valor: centavos, categoriaId: null, fixaId: null })
+      await criarLancamentoManual(esp, { data, descricao: descricao.trim(), valor: centavos, categoriaId: null, fixaId: null })
       aoFechar()
       return
     }
     let categoriaId: string | null = valor.startsWith('c:') ? valor.slice(2) : null
     if (novaCategoria.trim()) {
-      categoriaId = categorias.find((c) => normalizar(c.nome) === normalizar(novaCategoria))?.id ?? (await criarCategoria(uid, novaCategoria))
+      categoriaId = categorias.find((c) => normalizar(c.nome) === normalizar(novaCategoria))?.id ?? (await criarCategoria(esp, novaCategoria))
     }
-    await criarLancamentoManual(uid, {
-      perfil,
+    await criarLancamentoManual(esp, {
       data,
       descricao: descricao.trim(),
       valor: -centavos,
@@ -372,24 +349,13 @@ function NovoLancamentoFolha({ uid, categorias, fixas, aoFechar }: { uid: string
           </button>
         ))}
       </div>
-      <label className="opcao">
-        <input
-          type="checkbox"
-          checked={daMae}
-          onChange={(e) => {
-            setDaMae(e.target.checked)
-            if (valor.startsWith('f:')) setValor('')
-          }}
-        />
-        {tipo === 'entrada' ? 'Entrada da mãe' : 'Despesa da mãe'}
-      </label>
       <input className="campo" placeholder={tipo === 'entrada' ? 'Descrição (ex.: Salário)' : 'Descrição'} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
       <div className="duas-colunas">
         <input className="campo" inputMode="decimal" placeholder="Valor (R$)" value={valorTexto} onChange={(e) => setValorTexto(e.target.value)} />
         <input className="campo" type="date" value={data} onChange={(e) => setData(e.target.value)} />
       </div>
       {tipo === 'gasto' && (
-        <EscolhaDestino categorias={categorias} fixas={fixas} perfil={perfil} valor={valor} aoMudar={setValor} novaCategoria={novaCategoria} aoNovaCategoria={setNovaCategoria} />
+        <EscolhaDestino categorias={categorias} fixas={fixas} valor={valor} aoMudar={setValor} novaCategoria={novaCategoria} aoNovaCategoria={setNovaCategoria} />
       )}
       <button className="botao-primario" disabled={!ok || salvando} onClick={salvar}>
         Salvar

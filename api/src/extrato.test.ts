@@ -59,16 +59,14 @@ test('arquivo inválido e PDF dão erro claro', () => {
   assert.throws(() => lerExtrato(bytes('%PDF-1.7 ...')), /PDF/)
 })
 
-test('regras: a mais específica vence e respeita o perfil', () => {
+test('regras: a mais específica vence', () => {
   const regras: Regra[] = [
-    { id: '1', padrao: 'ifood', categoriaId: 'ifood', fixaId: null, perfil: null },
-    { id: '2', padrao: 'ifood club', categoriaId: 'assinatura', fixaId: null, perfil: null },
-    { id: '3', padrao: 'padaria', categoriaId: 'mae-padaria', fixaId: null, perfil: 'mae' },
+    { id: '1', padrao: 'ifood', categoriaId: 'ifood', fixaId: null },
+    { id: '2', padrao: 'ifood club', categoriaId: 'assinatura', fixaId: null },
   ]
-  assert.equal(acharRegra('IFOOD *Pedido', 'eu', regras)?.id, '1')
-  assert.equal(acharRegra('IFOOD CLUB mensal', 'eu', regras)?.id, '2')
-  assert.equal(acharRegra('Padaria Boa', 'eu', regras), null)
-  assert.equal(acharRegra('Padaria Boa', 'mae', regras)?.id, '3')
+  assert.equal(acharRegra('IFOOD *Pedido', regras)?.id, '1')
+  assert.equal(acharRegra('IFOOD CLUB mensal', regras)?.id, '2')
+  assert.equal(acharRegra('Padaria Boa', regras), null)
   assert.equal(normalizar('Ação*Café'), 'acao cafe')
 })
 

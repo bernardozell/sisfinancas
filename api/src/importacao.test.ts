@@ -13,7 +13,7 @@ function repoEmMemoria(regras: Regra[]) {
       const achados = new Map<string, Existente | null>()
       for (const id of ids) {
         if (excluidos.has(id)) achados.set(id, null)
-        else if (guardados.has(id)) achados.set(id, { descricao: guardados.get(id)!.descricao, perfil: guardados.get(id)!.perfil })
+        else if (guardados.has(id)) achados.set(id, { descricao: guardados.get(id)!.descricao })
       }
       return achados
     },
@@ -26,7 +26,7 @@ function repoEmMemoria(regras: Regra[]) {
 const CSV = 'Data,Valor,Identificador,Descrição\n05/03/2026,-42.50,a,IFOOD *PEDIDO\n06/03/2026,-10.00,b,Loja qualquer\n07/03/2026,5000.00,c,PIX RECEBIDO\n'
 
 test('importa só saídas, classifica por regra e ignora o que já foi importado', async () => {
-  const { repo, guardados } = repoEmMemoria([{ id: 'r', padrao: 'ifood', categoriaId: 'cat-ifood', fixaId: null, perfil: null }])
+  const { repo, guardados } = repoEmMemoria([{ id: 'r', padrao: 'ifood', categoriaId: 'cat-ifood', fixaId: null }])
   const bytes = new TextEncoder().encode(CSV)
 
   const primeira = await importarExtrato(repo, 'eu', bytes)
@@ -73,18 +73,4 @@ test('coluna DETALHES traz o beneficiário do Pix', async () => {
   const csv = 'DATA;LANÇAMENTO;DETALHES;VALOR\n05/03/2026;PIX ENVIADO;FULANO DE TAL;-42,50\n06/03/2026;COMPRA CARTAO;;-10,00\n'
   await importarExtrato(repo, 'eu', new TextEncoder().encode(csv))
   assert.deepEqual([...guardados.values()].map((l) => l.descricao).sort(), ['COMPRA CARTAO', 'PIX ENVIADO - FULANO DE TAL'])
-})
-
-test('extrato da mãe importado antes como seu: reimportar como "mae" não duplica e muda o perfil', async () => {
-  const { repo, guardados } = repoEmMemoria([{ id: 'r', padrao: 'ifood', categoriaId: 'cat-ifood', fixaId: null, perfil: null }])
-  const bytes = new TextEncoder().encode(CSV)
-  await importarExtrato(repo, 'eu', bytes)
-  const r = await importarExtrato(repo, 'mae', bytes)
-  assert.equal(r.novos, 0)
-  assert.equal(r.perfilCorrigido, 2)
-  assert.equal(guardados.size, 2)
-  assert.deepEqual([...guardados.values()].map((l) => l.perfil), ['mae', 'mae'])
-  assert.equal([...guardados.values()].find((l) => l.descricao.startsWith('IFOOD'))?.categoriaId, 'cat-ifood') // classificação mantida
-  const de_novo = await importarExtrato(repo, 'mae', bytes)
-  assert.equal(de_novo.novos + de_novo.perfilCorrigido, 0)
 })

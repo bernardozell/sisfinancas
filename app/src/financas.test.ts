@@ -6,13 +6,13 @@ import { diasEntre, formatarReais, lerReais, limitarDia, mesDaData, nomeDoMes, p
 const padrao: Calendario = { fechamento: 21, exercicios: {} }
 
 const l = (p: Partial<Lancamento>): Lancamento => ({
-  id: 'x', perfil: 'eu', data: '2026-03-05', descricao: 'x', valor: -1000, categoriaId: null, fixaId: null, origem: 'extrato', ...p,
+  id: 'x', data: '2026-03-05', descricao: 'x', valor: -1000, categoriaId: null, fixaId: null, origem: 'extrato', ...p,
 })
 const categorias: Categoria[] = [{ id: 'acai', nome: 'Açaí' }, { id: 'ifood', nome: 'iFood' }]
 const fixas: Fixa[] = [
-  { id: 'cond', nome: 'Condomínio', valor: 110900, perfil: 'eu', ativa: true },
-  { id: 'gas', nome: 'Gás', valor: 14400, perfil: 'eu', ativa: true },
-  { id: 'velha', nome: 'Antiga', valor: 5000, perfil: 'eu', ativa: false },
+  { id: 'cond', nome: 'Condomínio', valor: 110900, ativa: true },
+  { id: 'gas', nome: 'Gás', valor: 14400, ativa: true },
+  { id: 'velha', nome: 'Antiga', valor: 5000, ativa: false },
 ]
 
 test('resumo do mês: fixas previstas, variáveis, não classificado e total', () => {
@@ -60,12 +60,12 @@ test('entradas: só as lançadas à mão contam', () => {
 
 test('regras: padrão contido na descrição, o mais longo vence', () => {
   const regras = [
-    { id: '1', padrao: 'ifood', categoriaId: 'ifood', fixaId: null, perfil: null },
-    { id: '2', padrao: 'ifood club', categoriaId: 'x', fixaId: null, perfil: null },
+    { id: '1', padrao: 'ifood', categoriaId: 'ifood', fixaId: null },
+    { id: '2', padrao: 'ifood club', categoriaId: 'x', fixaId: null },
   ]
-  assert.equal(acharRegra('IFOOD *PEDIDO 9', 'eu', regras)?.id, '1')
-  assert.equal(acharRegra('Ifood Club', 'eu', regras)?.id, '2')
-  assert.equal(acharRegra('Mercado', 'eu', regras), null)
+  assert.equal(acharRegra('IFOOD *PEDIDO 9', regras)?.id, '1')
+  assert.equal(acharRegra('Ifood Club', regras)?.id, '2')
+  assert.equal(acharRegra('Mercado', regras), null)
 })
 
 test('sugerirPadrao tira números e pontuação', () => {

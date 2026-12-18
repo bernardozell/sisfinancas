@@ -10,7 +10,6 @@ const db = getFirestore(app)
 
 const paraLancamento = (id: string, d: DocumentData): Lancamento => ({
   id,
-  perfil: d.perfil,
   data: d.data,
   descricao: d.descricao,
   valor: d.valor,
@@ -19,9 +18,9 @@ const paraLancamento = (id: string, d: DocumentData): Lancamento => ({
   origem: d.origem ?? 'extrato',
 })
 
-/** Repositório do Firestore: tudo sob `usuarios/{uid}/...`, o mesmo caminho que o app lê e grava. */
-export function repositorioDoUsuario(uid: string): Repositorio {
-  const base = db.collection('usuarios').doc(uid)
+/** Repositório do Firestore de uma pessoa: tudo sob `usuarios/{uid}/perfis/{perfil}/...`, o mesmo caminho que o app usa. */
+export function repositorioDoUsuario(uid: string, perfil: Perfil): Repositorio {
+  const base = db.collection('usuarios').doc(uid).collection('perfis').doc(perfil)
   const col = (nome: string) => base.collection(nome)
 
   return {
@@ -32,7 +31,6 @@ export function repositorioDoUsuario(uid: string): Repositorio {
         padrao: d.get('padrao'),
         categoriaId: d.get('categoriaId') ?? null,
         fixaId: d.get('fixaId') ?? null,
-        perfil: d.get('perfil') ?? null,
       }))
     },
     async categorias() {
@@ -45,7 +43,6 @@ export function repositorioDoUsuario(uid: string): Repositorio {
         id: d.id,
         nome: d.get('nome'),
         valor: d.get('valor') ?? 0,
-        perfil: d.get('perfil'),
         ativa: d.get('ativa') !== false,
       }))
     },
@@ -57,7 +54,7 @@ export function repositorioDoUsuario(uid: string): Repositorio {
         for (const d of docs) {
           if (!d.exists) continue
           if (d.ref.parent.id === 'excluidos') achados.set(d.id, null)
-          else if (!achados.has(d.id)) achados.set(d.id, { descricao: d.get('descricao') ?? '', perfil: d.get('perfil') })
+          else if (!achados.has(d.id)) achados.set(d.id, { descricao: d.get('descricao') ?? '' })
         }
       }
       return achados
@@ -87,25 +84,25 @@ export function repositorioDoUsuario(uid: string): Repositorio {
         ),
       }
     },
-    async doMes(mes, perfil) {
+    async doMes(mes) {
       const [de, ate] = periodoDoMes(mes, await this.calendario())
       const snap = await col('lancamentos').where('data', '>=', de).where('data', '<=', ate).get()
-      return snap.docs.map((d) => paraLancamento(d.id, d.data())).filter((l) => !perfil || l.perfil === perfil)
+      return snap.docs.map((d) => paraLancamento(d.id, d.data()))
     },
-    async naoClassificados(perfil, limite) {
+    async naoClassificados(limite) {
       // Só saídas (entrada não é despesa). Sem filtro composto (evita índice): decidido aqui.
       const snap = await col('lancamentos').orderBy('data', 'desc').get()
       return snap.docs
         .map((d) => paraLancamento(d.id, d.data()))
-        .filter((l) => l.valor < 0 && !l.categoriaId && !l.fixaId && (!perfil || l.perfil === perfil))
+        .filter((l) => l.valor < 0 && !l.categoriaId && !l.fixaId)
         .slice(0, limite)
     },
     async obter(id) {
       const d = await col('lancamentos').doc(id).get()
       return d.exists ? paraLancamento(d.id, d.data()!) : null
     },
-    async classificar(id, destino, perfil) {
-      await col('lancamentos').doc(id).update({ categoriaId: destino.categoriaId, fixaId: destino.fixaId, ...(perfil ? { perfil } : {}) })
+    async classificar(id, destino) {
+      await col('lancamentos').doc(id).update({ categoriaId: destino.categoriaId, fixaId: destino.fixaId })
     },
     async criarCategoria(nome): Promise<Categoria> {
       const ref = await col('categorias').add({ nome, criadoEm: FieldValue.serverTimestamp() })

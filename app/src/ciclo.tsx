@@ -2,24 +2,24 @@ import { collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firesto
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { db } from './firebase'
 import { ehData, FECHAMENTO_PADRAO, limitarDia, type Exercicio } from './formatacao'
-import { useUid } from './useAuth'
+import { useEspaco } from './perfil'
 import { ContextoCiclo } from './useCiclo'
 
-/** Lê o fechamento padrão (`usuarios/{uid}.diaFechamento`) e os exercícios com datas próprias (`usuarios/{uid}/exercicios/{AAAA-MM}`). */
+/** Lê o fechamento padrão (`usuarios/{esp}.diaFechamento`) e os exercícios com datas próprias (`usuarios/{esp}/exercicios/{AAAA-MM}`) da pessoa em foco. */
 export function CicloProvider({ children }: { children: ReactNode }) {
-  const uid = useUid()
+  const esp = useEspaco()
   const [fechamento, setFechamento] = useState<number | null>(null)
   const [exercicios, setExercicios] = useState<Record<string, Exercicio> | null>(null)
 
   useEffect(() => {
     // Sem permissão ou sem sinal: usa o padrão (as regras seguem protegendo os dados).
     const a = onSnapshot(
-      doc(db, 'usuarios', uid),
+      doc(db, `usuarios/${esp}`),
       (d) => setFechamento(d.data()?.diaFechamento == null ? FECHAMENTO_PADRAO : limitarDia(d.data()?.diaFechamento)),
       () => setFechamento(FECHAMENTO_PADRAO),
     )
     const b = onSnapshot(
-      collection(db, 'usuarios', uid, 'exercicios'),
+      collection(db, `usuarios/${esp}/exercicios`),
       (snap) =>
         setExercicios(
           Object.fromEntries(
@@ -32,7 +32,7 @@ export function CicloProvider({ children }: { children: ReactNode }) {
       a()
       b()
     }
-  }, [uid])
+  }, [esp])
 
   const valor = useMemo(
     () =>
@@ -40,11 +40,11 @@ export function CicloProvider({ children }: { children: ReactNode }) {
         ? null
         : {
             cal: { fechamento, exercicios },
-            definirFechamento: (dia: number) => setDoc(doc(db, 'usuarios', uid), { diaFechamento: limitarDia(dia) }, { merge: true }),
-            salvarExercicio: (mes: string, datas: Required<Exercicio>) => setDoc(doc(db, 'usuarios', uid, 'exercicios', mes), datas),
-            limparExercicio: (mes: string) => deleteDoc(doc(db, 'usuarios', uid, 'exercicios', mes)),
+            definirFechamento: (dia: number) => setDoc(doc(db, `usuarios/${esp}`), { diaFechamento: limitarDia(dia) }, { merge: true }),
+            salvarExercicio: (mes: string, datas: Required<Exercicio>) => setDoc(doc(db, `usuarios/${esp}/exercicios/${mes}`), datas),
+            limparExercicio: (mes: string) => deleteDoc(doc(db, `usuarios/${esp}/exercicios/${mes}`)),
           },
-    [uid, fechamento, exercicios],
+    [esp, fechamento, exercicios],
   )
 
   if (!valor) return <div className="tela-centro" aria-busy="true" />

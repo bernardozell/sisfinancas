@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react'
-import { ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { NOME_PERFIL, type FiltroPerfil } from '../financas'
+import type { Perfil } from '../financas'
 import { mesAtual, nomeDoMes, periodoDoMes, rotuloDoPeriodo, somarMeses } from '../formatacao'
 import { useCiclo } from '../useCiclo'
-import { usePerfil } from '../perfil'
+import { useNomesPerfis, usePerfil } from '../perfil'
 
 /**
  * Tela padrão: faixa de cor no topo (título e, opcionalmente, mais conteúdo) e, por cima, a folha
@@ -29,17 +29,22 @@ export function Pagina({ titulo, acao, cabecalho, children }: { titulo?: string;
 }
 
 /** Troca entre os dois perfis (os dois ficam sob o mesmo login). */
-export function SeletorPerfil() {
-  const { perfil: atual, definir } = usePerfil()
-  const opcoes: FiltroPerfil[] = ['eu', 'mae']
+/**
+ * "Olá, Bernardo ▾": o nome é um seletor sem caixa (um <select> transparente por cima do texto, que no
+ * iPhone abre a roda nativa). Trocar de pessoa troca o espaço de dados e as cores do app.
+ */
+export function SeletorPessoa() {
+  const { perfil, definir } = usePerfil()
+  const nomes = useNomesPerfis()
   return (
-    <div className="segmentado" role="tablist">
-      {opcoes.map((p) => (
-        <button key={p} role="tab" aria-selected={atual === p} className={atual === p ? 'ativo' : ''} onClick={() => definir(p)}>
-          {NOME_PERFIL[p]}
-        </button>
-      ))}
-    </div>
+    <h1 className="seletor-pessoa">
+      Olá, {nomes[perfil]}
+      <ChevronDown size={22} aria-hidden />
+      <select aria-label="Trocar de pessoa" value={perfil} onChange={(e) => definir(e.target.value as Perfil)}>
+        <option value="eu">{nomes.eu}</option>
+        <option value="mae">{nomes.mae}</option>
+      </select>
+    </h1>
   )
 }
 
@@ -144,7 +149,6 @@ export function ItemLista({
   meio,
   valor,
   aoClicar,
-  daMae = false,
   selecionado = false,
 }: {
   Icone: LucideIcon
@@ -154,12 +158,10 @@ export function ItemLista({
   meio?: string
   valor: string
   aoClicar?: () => void
-  /** Lançamento da mãe: azulejo em marrom. */
-  daMae?: boolean
   /** Marcado no modo de seleção (excluir vários). */
   selecionado?: boolean
 }) {
-  const classe = ['item', daMae && 'da-mae', selecionado && 'selecionado'].filter(Boolean).join(' ')
+  const classe = selecionado ? 'item selecionado' : 'item'
   const conteudo = (
     <>
       <Azulejo Icone={Icone} tom={tom} />

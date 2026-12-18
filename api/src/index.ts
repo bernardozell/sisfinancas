@@ -25,7 +25,7 @@ app.all('/mcp', async (c) => {
   if (!chaveMcpValida(c.req.header('authorization'))) return c.json({ erro: 'Não autorizado' }, 401)
   // Sem sessão: cada requisição cria o servidor e o transporte (as ferramentas não guardam estado).
   const transporte = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
-  await criarServidorMcp(repositorioDoUsuario(config.mcpUid)).connect(transporte)
+  await criarServidorMcp((perfil) => repositorioDoUsuario(config.mcpUid, perfil)).connect(transporte)
   return transporte.handleRequest(c.req.raw)
 })
 
@@ -52,7 +52,7 @@ app.post('/api/extratos/importar', async (c) => {
 
   try {
     const dados = new Uint8Array(await arquivo.arrayBuffer())
-    return c.json(await importarExtrato(repositorioDoUsuario(uid), perfil as 'eu' | 'mae', dados))
+    return c.json(await importarExtrato(repositorioDoUsuario(uid, perfil as 'eu' | 'mae'), perfil as 'eu' | 'mae', dados))
   } catch (erro) {
     if (erro instanceof ExtratoInvalido) return c.json({ erro: erro.message }, 422)
     // Nunca registrar o conteúdo do extrato em log.

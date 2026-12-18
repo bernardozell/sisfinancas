@@ -1,27 +1,25 @@
 import { ArrowLeft, Bell, TrendingDown } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Carregando, ItemLista, Pagina, SeletorMes, SeletorPerfil } from '../components/Controles'
+import { Carregando, ItemLista, Pagina, SeletorMes } from '../components/Controles'
 import { useCategorias, useFixas, useLancamentosDoMes, useNaoClassificados } from '../dados'
 import { GraficoSemanas } from '../components/GraficoSemanas'
-import { doPerfil, porSemana } from '../financas'
+import { porSemana } from '../financas'
 import { formatarComSinal, mesAtual, diaMes } from '../formatacao'
-import { usePerfil } from '../perfil'
-import { useUid } from '../useAuth'
+import { useEspaco } from '../perfil'
 import { useCiclo } from '../useCiclo'
 
 export function Analise() {
-  const uid = useUid()
+  const esp = useEspaco()
   const voltar = useNavigate()
-  const { perfil } = usePerfil()
   const { cal } = useCiclo()
   const [mes, setMes] = useState(mesAtual(cal))
-  const lancamentos = useLancamentosDoMes(uid, mes, cal)
-  const categorias = useCategorias(uid)
-  const fixas = useFixas(uid)
-  const aClassificar = doPerfil(useNaoClassificados(uid) ?? [], perfil).length
+  const lancamentos = useLancamentosDoMes(esp, mes, cal)
+  const categorias = useCategorias(esp)
+  const fixas = useFixas(esp)
+  const aClassificar = (useNaoClassificados(esp) ?? []).length
 
-  const doMes = lancamentos && doPerfil(lancamentos, perfil)
+  const doMes = lancamentos
   const nomes = new Map([...(categorias ?? []).map((c) => [c.id, c.nome] as const), ...(fixas ?? []).map((f) => [f.id, f.nome] as const)])
   const maiores = (doMes ?? [])
     .filter((l) => l.valor < 0)
@@ -43,7 +41,6 @@ export function Analise() {
 
   return (
     <Pagina cabecalho={cabecalho}>
-      <SeletorPerfil />
       <SeletorMes mes={mes} aoMudar={setMes} />
       {!doMes ? (
         <Carregando />

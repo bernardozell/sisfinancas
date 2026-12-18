@@ -14,11 +14,10 @@ export type Movimento = {
   chave?: string
 }
 
-export type Regra = { id: string; padrao: string; categoriaId: string | null; fixaId: string | null; perfil: Perfil | null }
+export type Regra = { id: string; padrao: string; categoriaId: string | null; fixaId: string | null }
 
 export type Lancamento = {
   id: string
-  perfil: Perfil
   data: string
   descricao: string
   valor: number
@@ -38,11 +37,10 @@ export function normalizar(texto: string): string {
 }
 
 /** A regra vale quando o padrão (normalizado) aparece na descrição; a mais específica (padrão maior) vence. */
-export function acharRegra(descricao: string, perfil: Perfil, regras: Regra[]): Regra | null {
+export function acharRegra(descricao: string, regras: Regra[]): Regra | null {
   const alvo = ` ${normalizar(descricao)} `
   let melhor: Regra | null = null
   for (const regra of regras) {
-    if (regra.perfil && regra.perfil !== perfil) continue
     const padrao = normalizar(regra.padrao)
     if (!padrao || !alvo.includes(` ${padrao}`)) continue
     if (!melhor || padrao.length > normalizar(melhor.padrao).length) melhor = regra

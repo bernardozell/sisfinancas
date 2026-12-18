@@ -1,15 +1,13 @@
 import { diasEntre, normalizar, periodoDoMes, type Calendario } from './formatacao.ts'
 
+/** De quem é o espaço de dados: o seu ou o da mãe (cada um com lançamentos, fixas, categorias e regras próprios). */
 export type Perfil = 'eu' | 'mae'
-export type FiltroPerfil = Perfil
-export const NOME_PERFIL: Record<Perfil, string> = { eu: 'Minhas', mae: 'Mãe' }
 
 export type Categoria = { id: string; nome: string }
-export type Fixa = { id: string; nome: string; valor: number; perfil: Perfil; ativa: boolean }
-export type Regra = { id: string; padrao: string; categoriaId: string | null; fixaId: string | null; perfil: Perfil | null }
+export type Fixa = { id: string; nome: string; valor: number; ativa: boolean }
+export type Regra = { id: string; padrao: string; categoriaId: string | null; fixaId: string | null }
 export type Lancamento = {
   id: string
-  perfil: Perfil
   data: string // AAAA-MM-DD
   descricao: string
   valor: number // centavos; negativo = saída
@@ -17,8 +15,6 @@ export type Lancamento = {
   fixaId: string | null
   origem: 'extrato' | 'manual'
 }
-
-export const doPerfil = <T extends { perfil: Perfil }>(itens: T[], perfil: Perfil) => itens.filter((i) => i.perfil === perfil)
 
 /** Entrada de dinheiro: só as lançadas à mão. Créditos que vieram de extratos antigos não contam (o importador hoje os ignora). */
 export const ehEntrada = (l: Lancamento) => l.valor > 0 && l.origem === 'manual'
@@ -79,11 +75,10 @@ export function saidasDoDestino(lancamentos: Lancamento[], destino: { categoriaI
     .sort((a, b) => b.data.localeCompare(a.data) || a.valor - b.valor)
 }
 
-export function acharRegra(descricao: string, perfil: Perfil, regras: Regra[]): Regra | null {
+export function acharRegra(descricao: string, regras: Regra[]): Regra | null {
   const alvo = ` ${normalizar(descricao)} `
   let melhor: Regra | null = null
   for (const r of regras) {
-    if (r.perfil && r.perfil !== perfil) continue
     const p = normalizar(r.padrao)
     if (!p || !alvo.includes(` ${p}`)) continue
     if (!melhor || p.length > normalizar(melhor.padrao).length) melhor = r

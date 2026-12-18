@@ -1,14 +1,12 @@
 import { Bell, ChevronRight, CircleCheck, CircleHelp, Receipt, Tag, TrendingDown, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Anel, Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPerfil } from '../components/Controles'
+import { Anel, Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPessoa } from '../components/Controles'
 import { useCategorias, useFixas, useLancamentosDoMes, useNaoClassificados } from '../dados'
-import { auth } from '../firebase'
-import { classificado, doPerfil, ehEntrada, fracaoClassificada, resumirMes, saidasDoDestino, type Lancamento } from '../financas'
+import { classificado, ehEntrada, fracaoClassificada, resumirMes, saidasDoDestino, type Lancamento } from '../financas'
 import { diaMes, formatarComSinal, formatarReais, formatarReaisCurto, mesAtual, nomeDoMes } from '../formatacao'
 import { ClassificarFolha } from './Lancamentos'
-import { usePerfil } from '../perfil'
-import { useUid } from '../useAuth'
+import { useEspaco } from '../perfil'
 import { useCiclo } from '../useCiclo'
 
 const saudacao = () => {
@@ -17,22 +15,20 @@ const saudacao = () => {
 }
 
 export function Resumo() {
-  const uid = useUid()
-  const { perfil } = usePerfil()
+  const esp = useEspaco()
   const { cal } = useCiclo()
   const [mes, setMes] = useState(mesAtual(cal))
-  const lancamentos = useLancamentosDoMes(uid, mes, cal)
-  const categorias = useCategorias(uid)
-  const fixas = useFixas(uid)
-  const pendentes = useNaoClassificados(uid)
+  const lancamentos = useLancamentosDoMes(esp, mes, cal)
+  const categorias = useCategorias(esp)
+  const fixas = useFixas(esp)
+  const pendentes = useNaoClassificados(esp)
   // Linha do resumo aberta (categoria ou fixa) e lançamento aberto para reclassificar.
   const [detalhe, setDetalhe] = useState<{ titulo: string; categoriaId?: string; fixaId?: string; entradas?: boolean } | null>(null)
   const [aberto, setAberto] = useState<Lancamento | null>(null)
 
-  const doMes = lancamentos && doPerfil(lancamentos, perfil)
-  const r = doMes && categorias && fixas ? resumirMes(doMes, categorias, doPerfil(fixas, perfil)) : null
-  const aClassificar = (pendentes ?? []).length // seus e da mãe: a aba Lançamentos mostra os dois
-  const primeiroNome = auth.currentUser?.displayName?.split(' ')[0]
+  const doMes = lancamentos
+  const r = doMes && categorias && fixas ? resumirMes(doMes, categorias, fixas) : null
+  const aClassificar = (pendentes ?? []).length
 
   const pagas = r ? r.fixas.filter((f) => f.quitada).length : 0
   const fracaoPaga = r && r.fixasPrevistas > 0 ? Math.min(r.fixasPagas / r.fixasPrevistas, 1) : 0
@@ -43,7 +39,7 @@ export function Resumo() {
     <>
       <div className="topo-linha">
         <div className="saudacao">
-          <h1>{primeiroNome ? `Olá, ${primeiroNome}` : 'Olá'}</h1>
+          <SeletorPessoa />
           <span>{saudacao()}</span>
         </div>
         <Link to="/lancamentos" className="sino" aria-label={aClassificar ? `${aClassificar} lançamentos para classificar` : 'Lançamentos'}>
@@ -104,7 +100,6 @@ export function Resumo() {
             <ChevronRight size={18} className="cartao-destaque-seta" aria-hidden />
           </Link>
 
-          <SeletorPerfil />
 
           <h2 className="secao">Despesas fixas</h2>
           {r.fixas.length === 0 ? (
@@ -165,7 +160,7 @@ export function Resumo() {
         />
       )}
       {aberto && categorias && fixas && (
-        <ClassificarFolha uid={uid} lancamento={aberto} categorias={categorias} fixas={fixas} pendentes={pendentes ?? []} aoFechar={() => setAberto(null)} />
+        <ClassificarFolha esp={esp} lancamento={aberto} categorias={categorias} fixas={fixas} pendentes={pendentes ?? []} aoFechar={() => setAberto(null)} />
       )}
     </Pagina>
   )
@@ -201,7 +196,6 @@ function DetalheFolha({
             subtitulo={diaMes(l.data)}
             valor={formatarComSinal(l.valor)}
             aoClicar={() => aoAbrir(l)}
-            daMae={l.perfil === 'mae'}
           />
         ))}
       </div>
