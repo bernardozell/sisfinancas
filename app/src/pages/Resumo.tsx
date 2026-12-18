@@ -1,10 +1,10 @@
 import { Bell, ChevronRight, CircleCheck, CircleHelp, Receipt, Tag, TrendingDown, TrendingUp } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Anel, Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPessoa } from '../components/Controles'
-import { useCategorias, useFixas, useLancamentosDoMes, useNaoClassificados } from '../dados'
+import { criarLancamentoManual, useCategorias, useFixas, useLancamentosDoMes, useNaoClassificados } from '../dados'
 import { classificado, ehEntrada, fracaoClassificada, resumirMes, saidasDoDestino, type Lancamento } from '../financas'
-import { diaMes, formatarComSinal, formatarReais, formatarReaisCurto, mesAtual, nomeDoMes } from '../formatacao'
+import { diaMes, formatarComSinal, formatarReais, formatarReaisCurto, hojeIso, mesAtual, nomeDoMes, periodoDoMes } from '../formatacao'
 import { ClassificarFolha } from './Lancamentos'
 import { useEspaco } from '../perfil'
 import { useCiclo } from '../useCiclo'
@@ -33,6 +33,27 @@ export function Resumo() {
   const pagas = r ? r.fixas.filter((f) => f.quitada).length : 0
   const fracaoPaga = r && r.fixasPrevistas > 0 ? Math.min(r.fixasPagas / r.fixasPrevistas, 1) : 0
   const pct = Math.round(fracaoPaga * 100)
+  const [marcando, setMarcando] = useState(false)
+
+  // "Marcar como paga": lança à mão o que falta da fixa, já classificado nela. A data é hoje,
+  // ou o limite mais próximo do mês financeiro aberto (para não cair em outro mês).
+  const fixaAberta = detalhe?.fixaId ? r?.fixas.find((f) => f.fixa.id === detalhe.fixaId) : undefined
+  const marcarComoPaga = async () => {
+    if (!fixaAberta) return
+    const falta = fixaAberta.fixa.valor - fixaAberta.pago
+    if (falta <= 0) return
+    const [inicio, fim] = periodoDoMes(mes, cal)
+    const hoje = hojeIso()
+    const data = hoje < inicio ? inicio : hoje > fim ? fim : hoje
+    setMarcando(true)
+    try {
+      await criarLancamentoManual(esp, { data, descricao: `${fixaAberta.fixa.nome} (paga à mão)`, valor: -falta, categoriaId: null, fixaId: fixaAberta.fixa.id })
+    } catch {
+      window.alert('Não foi possível marcar agora. Tente de novo.')
+    } finally {
+      setMarcando(false)
+    }
+  }
   const qtdVariaveis = (id: string) => (doMes ?? []).filter((l) => l.categoriaId === id && !l.fixaId).length
 
   const cabecalho = (
@@ -157,6 +178,20 @@ export function Resumo() {
           lancamentos={detalhe.entradas ? doMes.filter(ehEntrada).sort((a, b) => b.valor - a.valor) : saidasDoDestino(doMes, detalhe)}
           aoAbrir={setAberto}
           aoFechar={() => setDetalhe(null)}
+          acao={
+            fixaAberta && !fixaAberta.quitada ? (
+              <button className="botao-primario" disabled={marcando} onClick={marcarComoPaga}>
+                <CircleCheck size={18} />
+                {marcando
+                  ? 'Marcando…'
+                  : fixaAberta.pago > 0
+                    ? `Marcar como paga (falta ${formatarReais(fixaAberta.fixa.valor - fixaAberta.pago)})`
+                    : `Marcar como paga (${formatarReais(fixaAberta.fixa.valor)})`}
+              </button>
+            ) : fixaAberta?.quitada ? (
+              <p className="texto-secundario">Paga. Para desmarcar, toque no lançamento e exclua.</p>
+            ) : null
+          }
         />
       )}
       {aberto && categorias && fixas && (
@@ -172,11 +207,13 @@ function DetalheFolha({
   lancamentos,
   aoAbrir,
   aoFechar,
+  acao,
 }: {
   titulo: string
   lancamentos: Lancamento[]
   aoAbrir: (l: Lancamento) => void
   aoFechar: () => void
+  acao?: ReactNode
 }) {
   const total = lancamentos.reduce((s, l) => s + l.valor, 0)
   return (
@@ -199,6 +236,7 @@ function DetalheFolha({
           />
         ))}
       </div>
+      {acao && <div className="acao-folha">{acao}</div>}
     </Folha>
   )
 }

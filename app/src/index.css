@@ -1187,3 +1187,8 @@ button:disabled {
   align-items: center;
   gap: 12px;
 }
+
+/* Ação no pé de uma folha de detalhe (ex.: marcar fixa como paga). */
+.acao-folha {
+  margin-top: 16px;
+}
