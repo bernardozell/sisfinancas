@@ -4,7 +4,7 @@
 
 ## Pendências
 
-0. **(2026-12-20) Só OFX e só um perfil.** Código pronto, falta publicar: `app/**` sobe com o push; a API precisa de `scripts/deploy.sh`. Antes de reimportar, limpar o exercício de dezembro (22/11–21/12) na aba Lançamentos (*Selecionar* → *Todos* → *Excluir*) e importar o `.ofx`. Os `perfis/mae` antigos continuam no Firestore (apagar à mão no console, se quiser).
+0. **(2026-12-20) Só OFX e só um perfil.** Publicado em 2026-12-20. Falta: antes de reimportar, limpar o exercício de dezembro (22/11–21/12) na aba Lançamentos (*Selecionar* → *Todos* → *Excluir*) e importar o `.ofx`.
 
 1. Primeiro login em `financas.sispersonal.training`; depois, para o MCP, colocar o uid (*Authentication → Usuários*) em `MCP_UID` no `.env` da VPS e reiniciar `financas-api` (ou fazer a API achar o uid pelo e-mail, dispensando a variável).
 2. **Testar com extratos reais** (Nubank e Banco do Brasil): os leitores têm testes com formatos de exemplo, não com arquivos reais. Ajustar `api/src/extrato.ts` ao que o banco realmente exporta.

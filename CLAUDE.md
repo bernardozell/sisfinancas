@@ -43,7 +43,7 @@ Toda funcionalidade sai com a documentação no mesmo commit: spec em `docs/spec
 ## Fatos do projeto
 
 - **Domínio:** `financas.sispersonal.training` (subdomínio do domínio já pago; sem custo extra). Mesma VPS Hostinger, mesmo Caddy e mesmo Docker Compose do sispersonal, em `/opt/sispersonal/financas/`.
-- **Dados:** Firestore, um espaço do usuário: `usuarios/{uid}/perfis/eu/...` (`lancamentos`, `categorias`, `fixas`, `regras`, `exercicios`, `excluidos`). No app, use sempre `useEspaco()`; na API, `repositorioDoUsuario(uid)`. Valores em **centavos** (negativo = saída). O perfil da mãe foi removido em 2026-12-20 (ela usa uma planilha); o nome `perfis/eu` ficou para não migrar dados nem ids, e os dados antigos de `perfis/mae` seguem no Firestore, sem uso.
+- **Dados:** Firestore, um espaço do usuário: `usuarios/{uid}/perfis/eu/...` (`lancamentos`, `categorias`, `fixas`, `regras`, `exercicios`, `excluidos`). No app, use sempre `useEspaco()`; na API, `repositorioDoUsuario(uid)`. Valores em **centavos** (negativo = saída). O nome `perfis/eu` é histórico (mantido para não migrar dados nem ids).
 - **Acesso:** só e-mails de `firestore.rules`, espelhados em `EMAILS_AUTORIZADOS` no `.env` da VPS — alterar os dois juntos.
 - **API (`api/`):** Hono em Node. `/api/extratos/importar` (login Firebase) e `/mcp` (chave fixa `MCP_TOKEN`). Grava no Firestore com a conta de serviço.
 - **Mês financeiro (exercício):** termina no fechamento do cartão e leva o nome do mês em que **termina** (dezembro = 22/11 a 21/12); fechamento padrão em `usuarios/{uid}/perfis/eu.diaFechamento` (21) e datas próprias por exercício em `.../perfis/eu/exercicios/{AAAA-MM}`. Nunca assuma o mês do calendário: use `periodoDoMes` e `mesDaData`.

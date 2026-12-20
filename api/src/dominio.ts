@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-/** Espaço de dados do usuário: `usuarios/{uid}/perfis/eu`. Era um de dois (havia também `mae`); o nome ficou para não migrar os dados e os ids. */
+/** Espaço de dados do usuário: `usuarios/{uid}/perfis/eu`. O nome é histórico: ficou para não migrar os dados e os ids. */
 export const PERFIL = 'eu'
 
 /** Uma linha do extrato, já lida do arquivo. `valor` em centavos: negativo = saída, positivo = entrada. */
