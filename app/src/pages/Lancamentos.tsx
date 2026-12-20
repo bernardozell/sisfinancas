@@ -25,6 +25,8 @@ export function Lancamentos() {
   const [mes, setMes] = useState(mesAtual(cal))
   const [aberto, setAberto] = useState<Lancamento | null>(null)
   const [novo, setNovo] = useState(false)
+  // Filtro da aba "Do mês": todos, só entradas ou só saídas.
+  const [tipo, setTipo] = useState<'todos' | 'entradas' | 'saidas'>('todos')
   // Modo de seleção (excluir vários): null = desligado.
   const [selecao, setSelecao] = useState<Set<string> | null>(null)
   const [excluindo, setExcluindo] = useState(false)
@@ -35,7 +37,10 @@ export function Lancamentos() {
   const fixas = useFixas(esp)
 
   const lista = aba === 'pendentes' ? pendentes : doMes
-  const filtrada = lista
+  const filtrada = aba === 'mes' && lista ? lista.filter((l) => (tipo === 'entradas' ? l.valor > 0 : tipo === 'saidas' ? l.valor < 0 : true)) : lista
+  const entradas = (doMes ?? []).filter((l) => l.valor > 0)
+  const saidas = (doMes ?? []).filter((l) => l.valor < 0)
+  const soma = (ls: Lancamento[]) => formatarReais(Math.abs(ls.reduce((t, l) => t + l.valor, 0)))
   const nomes = new Map([...(categorias ?? []).map((c) => [c.id, c.nome] as const), ...(fixas ?? []).map((f) => [f.id, f.nome] as const)])
   const qtdPendentes = (pendentes ?? []).length
 
@@ -110,6 +115,28 @@ export function Lancamentos() {
             setSelecao(null)
           }}
         />
+      )}
+      {aba === 'mes' && doMes && (
+        <div className="chips">
+          {(
+            [
+              ['todos', `Todos (${doMes.length})`],
+              ['entradas', `Entradas ${soma(entradas)}`],
+              ['saidas', `Saídas ${soma(saidas)}`],
+            ] as const
+          ).map(([t, rotulo]) => (
+            <button
+              key={t}
+              className={tipo === t ? 'chip ativo' : 'chip'}
+              onClick={() => {
+                setTipo(t)
+                setSelecao(null)
+              }}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
       )}
 
       {!filtrada || !categorias || !fixas ? (
