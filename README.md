@@ -1,10 +1,10 @@
 # Finanças
 
-Controle das finanças da família (as minhas e as da minha mãe) em PWA, substituindo uma planilha.
+Controle das finanças da família (as minhas) em PWA, substituindo uma planilha.
 
-- **Importa o extrato** do banco (OFX ou CSV) e cria os lançamentos sozinho — pelo app ou pelo Claude, via **MCP**.
+- **Importa o extrato** do banco (OFX) e cria os lançamentos sozinho — pelo app ou pelo Claude, via **MCP**.
 - **Classifica** cada lançamento em despesa fixa ou categoria variável, e **aprende regras** (`IFOOD*` → iFood) para os próximos.
-- **Resumo do mês** como na planilha: despesa fixa, variável e total, por perfil ("Minhas" ou "Mãe"), trocando com um toque.
+- **Resumo do mês** como na planilha: despesa fixa, variável e total.
 
 ## Stack
 

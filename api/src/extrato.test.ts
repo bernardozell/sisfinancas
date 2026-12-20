@@ -32,26 +32,8 @@ test('OFX 1.x sem tags de fechamento', () => {
   ])
 })
 
-test('CSV do extrato do Nubank', () => {
-  const csv = 'Data,Valor,Identificador,Descrição\n05/03/2026,-42.50,id-1,Compra no débito - Padaria\n06/03/2026,1000.00,id-2,Transferência recebida\n'
-  const m = lerExtrato(bytes(csv))
-  assert.equal(m.length, 2)
-  assert.equal(m[0].valor, -4250)
-  assert.equal(m[0].idExterno, 'id-1')
-  assert.equal(m[1].valor, 100000)
-})
-
-test('CSV da fatura do Nubank: compra positiva vira saída', () => {
-  const csv = 'date,category,title,amount\n2026-03-05,restaurante,Ifood *Pedido,35.90\n2026-03-06,pagamento,Pagamento recebido,-500.00\n'
-  const m = lerExtrato(bytes(csv))
-  assert.equal(m[0].valor, -3590)
-  assert.equal(m[1].valor, 50000)
-})
-
-test('CSV genérico com ; e colunas de débito e crédito', () => {
-  const csv = 'Data;Histórico;Débito;Crédito\n05/03/2026;Energia;775,00;\n06/03/2026;Salário;;3.000,00\n'
-  const m = lerExtrato(bytes(csv))
-  assert.deepEqual(m.map((x) => x.valor), [-77500, 300000])
+test('CSV não é mais aceito', () => {
+  assert.throws(() => lerExtrato(bytes('Data,Valor,Descrição\n05/03/2026,-42.50,Padaria\n')), /Só OFX/)
 })
 
 test('arquivo inválido e PDF dão erro claro', () => {
@@ -72,10 +54,9 @@ test('regras: a mais específica vence', () => {
 
 test('ids estáveis; lançamentos idênticos no mesmo dia continuam distintos', () => {
   const m = { data: '2026-03-05', descricao: 'Café', valor: -500 }
-  const a = idsDosMovimentos('eu', [m, m])
+  const a = idsDosMovimentos([m, m])
   assert.notEqual(a[0], a[1])
-  assert.deepEqual(idsDosMovimentos('eu', [m, m]), a)
-  assert.notEqual(idsDosMovimentos('mae', [m])[0], a[0])
+  assert.deepEqual(idsDosMovimentos([m, m]), a)
 })
 
 test('beneficiário do Pix: OFX junta MEMO e NAME sem repetir', () => {

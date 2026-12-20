@@ -1,4 +1,4 @@
-import { acharRegra, idsDosMovimentos, type Lancamento, type Perfil } from './dominio.ts'
+import { acharRegra, idsDosMovimentos, type Lancamento } from './dominio.ts'
 import { lerExtrato } from './extrato.ts'
 import type { Mudanca, Repositorio } from './repositorio.ts'
 
@@ -14,16 +14,16 @@ export type ResultadoImportacao = {
 }
 
 /**
- * Lê o extrato e grava no espaço de uma pessoa (`repo`; `perfil` só entra no id dos lançamentos):
+ * Lê o extrato e grava no espaço do usuário (`repo`):
  * descarta o que já foi lançado antes e grava o resto.
  * Cada lançamento novo passa pelas regras; o que nenhuma regra reconhece fica sem classificação.
  * Só saídas entram: créditos do extrato (salário, Pix recebido, estorno, pagamento de fatura) são ignorados,
  * porque toda entrada de dinheiro é lançada à mão no app.
  */
-export async function importarExtrato(repo: Repositorio, perfil: Perfil, dados: Uint8Array): Promise<ResultadoImportacao> {
+export async function importarExtrato(repo: Repositorio, dados: Uint8Array): Promise<ResultadoImportacao> {
   const lidos = lerExtrato(dados)
   const movimentos = lidos.filter((m) => m.valor < 0)
-  const ids = idsDosMovimentos(perfil, movimentos)
+  const ids = idsDosMovimentos(movimentos)
   const [existentes, regras] = await Promise.all([repo.existentes(ids), repo.regras()])
 
   const novos: Lancamento[] = []

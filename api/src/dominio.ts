@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto'
 
-export type Perfil = 'eu' | 'mae'
-export const PERFIS: Perfil[] = ['eu', 'mae']
+/** Espaço de dados do usuário: `usuarios/{uid}/perfis/eu`. Era um de dois (havia também `mae`); o nome ficou para não migrar os dados e os ids. */
+export const PERFIL = 'eu'
 
 /** Uma linha do extrato, já lida do arquivo. `valor` em centavos: negativo = saída, positivo = entrada. */
 export type Movimento = {
   data: string // AAAA-MM-DD
   descricao: string
   valor: number
-  idExterno?: string // identificador do banco (FITID no OFX, "Identificador" no CSV do Nubank)
+  idExterno?: string // identificador do banco (FITID no OFX)
   /** Texto que identifica o movimento quando o banco não dá identificador: a descrição sem o nome do beneficiário,
    *  como era lida antes de juntarmos os campos — assim reimportar não duplica o que já foi lançado. */
   chave?: string
@@ -52,12 +52,12 @@ export function acharRegra(descricao: string, regras: Regra[]): Regra | null {
  * Identificador estável do lançamento: reimportar o mesmo extrato (ou um que se sobrepõe) gera os mesmos ids,
  * então nada é lançado duas vezes. Sem id do banco, lançamentos idênticos no mesmo dia são distinguidos pela ordem.
  */
-export function idsDosMovimentos(perfil: Perfil, movimentos: Movimento[]): string[] {
+export function idsDosMovimentos(movimentos: Movimento[]): string[] {
   const vistos = new Map<string, number>()
   return movimentos.map((m) => {
     const base = m.idExterno
-      ? `${perfil}|id|${m.idExterno}`
-      : `${perfil}|${m.data}|${m.valor}|${normalizar(m.chave ?? m.descricao)}`
+      ? `${PERFIL}|id|${m.idExterno}`
+      : `${PERFIL}|${m.data}|${m.valor}|${normalizar(m.chave ?? m.descricao)}`
     const n = (vistos.get(base) ?? 0) + 1
     vistos.set(base, n)
     return createHash('sha256').update(`${base}|${n}`).digest('hex').slice(0, 32)

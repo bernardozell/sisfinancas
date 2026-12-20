@@ -1,11 +1,10 @@
 import type { LucideIcon } from 'lucide-react'
-import { ChevronDown, ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import type { Perfil } from '../financas'
 import { mesAtual, nomeDoMes, periodoDoMes, rotuloDoPeriodo, somarMeses } from '../formatacao'
 import { useCiclo } from '../useCiclo'
-import { useNomesPerfis, usePerfil } from '../perfil'
+import { useNome } from '../perfil'
 
 /**
  * Tela padrão: faixa de cor no topo (título e, opcionalmente, mais conteúdo) e, por cima, a folha
@@ -28,24 +27,9 @@ export function Pagina({ titulo, acao, cabecalho, children }: { titulo?: string;
   )
 }
 
-/** Troca entre os dois perfis (os dois ficam sob o mesmo login). */
-/**
- * "Olá, Bernardo ▾": o nome é um seletor sem caixa (um <select> transparente por cima do texto, que no
- * iPhone abre a roda nativa). Trocar de pessoa troca o espaço de dados e as cores do app.
- */
-export function SeletorPessoa() {
-  const { perfil, definir } = usePerfil()
-  const nomes = useNomesPerfis()
-  return (
-    <h1 className="seletor-pessoa">
-      Olá, {nomes[perfil]}
-      <ChevronDown size={22} aria-hidden />
-      <select aria-label="Trocar de pessoa" value={perfil} onChange={(e) => definir(e.target.value as Perfil)}>
-        <option value="eu">{nomes.eu}</option>
-        <option value="mae">{nomes.mae}</option>
-      </select>
-    </h1>
-  )
+/** "Olá, Bernardo": saudação do topo do Resumo. */
+export function Saudacao() {
+  return <h1>Olá, {useNome()}</h1>
 }
 
 /** `naFaixa`: versão clara, para usar sobre a faixa de cor do topo. O nome é o do mês em que o exercício termina. */

@@ -1,7 +1,7 @@
 import { Bell, ChevronRight, CircleCheck, CircleHelp, Receipt, Tag, TrendingDown, TrendingUp } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Anel, Carregando, Folha, ItemLista, Pagina, SeletorMes, SeletorPessoa } from '../components/Controles'
+import { Anel, Carregando, Folha, ItemLista, Pagina, SeletorMes, Saudacao } from '../components/Controles'
 import { criarLancamentoManual, useCategorias, useFixas, useLancamentosDoMes, useNaoClassificados } from '../dados'
 import { classificado, ehEntrada, fracaoClassificada, resumirMes, saidasDoDestino, type Lancamento } from '../financas'
 import { diaMes, formatarComSinal, formatarReais, formatarReaisCurto, hojeIso, mesAtual, nomeDoMes, periodoDoMes } from '../formatacao'
@@ -60,7 +60,7 @@ export function Resumo() {
     <>
       <div className="topo-linha">
         <div className="saudacao">
-          <SeletorPessoa />
+          <Saudacao />
           <span>{saudacao()}</span>
         </div>
         <Link to="/lancamentos" className="sino" aria-label={aClassificar ? `${aClassificar} lançamentos para classificar` : 'Lançamentos'}>

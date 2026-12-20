@@ -1,6 +1,6 @@
 # Design
 
-Layout baseado no kit do Figma *Finance Management Mobile App UI/UX Kit* (versão da comunidade, salva pelo desenvolvedor), **recolorido em roxo bem escuro** (começou em tons de cinza, trocado em 2026-12-14). Foco no celular (iPhone, PWA instalado): uma coluna, toque, fonte de 16 px nos campos (evita zoom do Safari), áreas seguras (`env(safe-area-inset-*)`). Na **pessoa mãe** o app inteiro fica **marrom** (bloco `:root[data-perfil='mae']`, logo abaixo do tema; contrastes: texto branco sobre a marca 12,6, sobre o azulejo médio 5,6; texto secundário sobre o fundo 6,1).
+Layout baseado no kit do Figma *Finance Management Mobile App UI/UX Kit* (versão da comunidade, salva pelo desenvolvedor), **recolorido em roxo bem escuro** (começou em tons de cinza, trocado em 2026-12-14). Foco no celular (iPhone, PWA instalado): uma coluna, toque, fonte de 16 px nos campos (evita zoom do Safari), áreas seguras (`env(safe-area-inset-*)`).
 
 ## Estrutura de tela
 
@@ -8,7 +8,6 @@ Layout baseado no kit do Figma *Finance Management Mobile App UI/UX Kit* (versã
 - **Folha** (`.corpo`): sobe por cima da faixa com cantos de 44 px e concentra controles e listas.
 - **Cartão-resumo** (Resumo): anel de progresso (gastos classificados), despesa fixa e variável; toque abre a Análise.
 - **Seletor segmentado** em pílula (Para classificar | Do mês; Gasto | Entrada).
-- **Seletor de pessoa:** o nome em "Olá, Fulano ▾" é um `<select>` transparente por cima do texto (no iPhone abre a roda nativa).
 - **Listas** (`ItemLista`): azulejo arredondado com ícone (3 tons: claro = pendente, médio = categoria/entrada, escuro = pago/classificado) | título + legenda | filete | meio | filete | valor.
 - **Abas flutuantes**: só ícones, a ativa em círculo cheio; o ícone de Lançamentos leva o contador de pendentes. O sino do topo também.
 - **Formulários** sobem em folha (`Folha`), como no iOS.

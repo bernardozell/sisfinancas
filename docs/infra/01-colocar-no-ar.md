@@ -62,4 +62,4 @@ claude mcp add --transport http sisfinancas https://financas.sispersonal.trainin
   --header "Authorization: Bearer <MCP_TOKEN>"
 ```
 
-Uso: *"importe este extrato para o perfil eu"* (cole ou anexe o OFX/CSV) → *"liste o que ficou sem classificar"* → *"classifique tudo que for iFood e lembre a regra"*. Quem tem o `MCP_TOKEN` lê e grava os dados: trate como senha e gere outro (e atualize o `.env`) se vazar.
+Uso: *"importe este extrato"* (cole ou anexe o OFX) → *"liste o que ficou sem classificar"* → *"classifique tudo que for iFood e lembre a regra"*. Quem tem o `MCP_TOKEN` lê e grava os dados: trate como senha e gere outro (e atualize o `.env`) se vazar.

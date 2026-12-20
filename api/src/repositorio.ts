@@ -5,7 +5,7 @@ export type Existente = { descricao: string }
 export type Mudanca = { id: string; descricao: string }
 export type Fixa = { id: string; nome: string; valor: number; ativa: boolean }
 
-/** Acesso aos dados de UMA pessoa (o espaço `usuarios/{uid}/perfis/{perfil}`). A implementação real é o Firestore (firestore.ts); os testes usam uma em memória. */
+/** Acesso aos dados do usuário (o espaço `usuarios/{uid}/perfis/eu`). A implementação real é o Firestore (firestore.ts); os testes usam uma em memória. */
 export interface Repositorio {
   regras(): Promise<Regra[]>
   categorias(): Promise<Categoria[]>

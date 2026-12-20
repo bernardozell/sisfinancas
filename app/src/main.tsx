@@ -9,17 +9,14 @@ import App from './App.tsx'
 import { iniciarAtualizacao } from './atualizacao.ts'
 import { AuthProvider } from './auth.tsx'
 import { AvisoAtualizacao } from './components/AvisoAtualizacao.tsx'
-import { PerfilProvider } from './perfil.tsx'
 
 iniciarAtualizacao()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AuthProvider>
-      <PerfilProvider>
-        <App />
-        <AvisoAtualizacao />
-      </PerfilProvider>
+      <App />
+      <AvisoAtualizacao />
     </AuthProvider>
   </StrictMode>,
 )

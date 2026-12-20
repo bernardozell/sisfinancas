@@ -1,7 +1,7 @@
 import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore, type DocumentData } from 'firebase-admin/firestore'
 import { config } from './config.ts'
-import { ehData, limitarDia, normalizar, periodoDoMes, type Calendario, type Lancamento, type Perfil, type Regra } from './dominio.ts'
+import { PERFIL, ehData, limitarDia, normalizar, periodoDoMes, type Calendario, type Lancamento, type Regra } from './dominio.ts'
 import type { Categoria, Existente, Fixa, Repositorio } from './repositorio.ts'
 
 // Credencial: GOOGLE_APPLICATION_CREDENTIALS aponta para o JSON da conta de serviço (montado no container).
@@ -18,9 +18,9 @@ const paraLancamento = (id: string, d: DocumentData): Lancamento => ({
   origem: d.origem ?? 'extrato',
 })
 
-/** Repositório do Firestore de uma pessoa: tudo sob `usuarios/{uid}/perfis/{perfil}/...`, o mesmo caminho que o app usa. */
-export function repositorioDoUsuario(uid: string, perfil: Perfil): Repositorio {
-  const base = db.collection('usuarios').doc(uid).collection('perfis').doc(perfil)
+/** Repositório do Firestore do usuário: tudo sob `usuarios/{uid}/perfis/eu/...`, o mesmo caminho que o app usa. */
+export function repositorioDoUsuario(uid: string): Repositorio {
+  const base = db.collection('usuarios').doc(uid).collection('perfis').doc(PERFIL)
   const col = (nome: string) => base.collection(nome)
 
   return {
@@ -115,4 +115,4 @@ export function repositorioDoUsuario(uid: string, perfil: Perfil): Repositorio {
   }
 }
 
-export type { Categoria, Fixa, Perfil }
+export type { Categoria, Fixa }

@@ -1,8 +1,5 @@
 import { diasEntre, normalizar, periodoDoMes, type Calendario } from './formatacao.ts'
 
-/** De quem é o espaço de dados: o seu ou o da mãe (cada um com lançamentos, fixas, categorias e regras próprios). */
-export type Perfil = 'eu' | 'mae'
-
 export type Categoria = { id: string; nome: string }
 export type Fixa = { id: string; nome: string; valor: number; ativa: boolean }
 export type Regra = { id: string; padrao: string; categoriaId: string | null; fixaId: string | null }

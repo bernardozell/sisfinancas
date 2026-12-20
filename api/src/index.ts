@@ -4,7 +4,6 @@ import { timingSafeEqual } from 'node:crypto'
 import { Hono } from 'hono'
 import { autenticar, NaoAutorizado, type Usuario } from './auth.ts'
 import { config } from './config.ts'
-import { PERFIS } from './dominio.ts'
 import { ExtratoInvalido } from './extrato.ts'
 import { repositorioDoUsuario } from './firestore.ts'
 import { importarExtrato } from './importacao.ts'
@@ -25,7 +24,7 @@ app.all('/mcp', async (c) => {
   if (!chaveMcpValida(c.req.header('authorization'))) return c.json({ erro: 'Não autorizado' }, 401)
   // Sem sessão: cada requisição cria o servidor e o transporte (as ferramentas não guardam estado).
   const transporte = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
-  await criarServidorMcp((perfil) => repositorioDoUsuario(config.mcpUid, perfil)).connect(transporte)
+  await criarServidorMcp(repositorioDoUsuario(config.mcpUid)).connect(transporte)
   return transporte.handleRequest(c.req.raw)
 })
 
@@ -44,15 +43,13 @@ app.use('/api/*', async (c, next) => {
 app.post('/api/extratos/importar', async (c) => {
   const { uid } = c.get('usuario')
   const corpo = await c.req.parseBody()
-  const perfil = String(corpo.perfil ?? '')
-  if (!PERFIS.includes(perfil as 'eu' | 'mae')) return c.json({ erro: 'Perfil inválido' }, 400)
   const arquivo = corpo.arquivo
   if (!(arquivo instanceof File)) return c.json({ erro: 'Arquivo ausente' }, 400)
   if (arquivo.size > config.tamanhoMaxArquivo) return c.json({ erro: 'Arquivo maior que 5 MB' }, 400)
 
   try {
     const dados = new Uint8Array(await arquivo.arrayBuffer())
-    return c.json(await importarExtrato(repositorioDoUsuario(uid, perfil as 'eu' | 'mae'), perfil as 'eu' | 'mae', dados))
+    return c.json(await importarExtrato(repositorioDoUsuario(uid), dados))
   } catch (erro) {
     if (erro instanceof ExtratoInvalido) return c.json({ erro: erro.message }, 422)
     // Nunca registrar o conteúdo do extrato em log.

@@ -10,7 +10,7 @@ service cloud.firestore {
         && request.auth.token.email in ['bernardozell2@gmail.com'];
     }
 
-    // Cada pessoa só acessa o próprio espaço (perfis "Minhas" e "Mãe" ficam dentro dele).
+    // Cada pessoa só acessa o próprio espaço (o espaço `perfis/eu` fica dentro dele; `perfis/mae` não é mais usado).
     // A API da VPS e o MCP gravam aqui com a conta de serviço, que ignora estas regras.
     match /usuarios/{uid}/{document=**} {
       allow read, write: if autorizado() && request.auth.uid == uid;
