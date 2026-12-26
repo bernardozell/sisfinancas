@@ -4,7 +4,7 @@ Layout baseado no kit do Figma *Finance Management Mobile App UI/UX Kit* (versã
 
 ## Estrutura de tela
 
-- **Faixa de cor no topo** (`.topo`): saudação e sino (Resumo) ou título e ação; métricas e barra do saldo do mês no Resumo.
+- **Faixa de cor no topo** (`.topo`): saudação e sino (Resumo) ou título e ação; entradas, despesa total e, centralizado abaixo, saldo do mês no Resumo.
 - **Folha** (`.corpo`): sobe por cima da faixa com cantos de 44 px e concentra controles e listas.
 - **Cartão-resumo** (Resumo): anel de progresso (gastos classificados), despesa fixa e variável; toque abre a Análise.
 - **Seletor segmentado** em pílula (Para classificar | Do mês; Gasto | Entrada).
@@ -19,7 +19,7 @@ Tudo está nas variáveis do bloco `:root` no topo de `app/src/index.css`. **Par
 | Variável | Valor | Uso |
 |---|---|---|
 | `--cor-marca` | `#3a1c71` | faixa do topo, cartão-resumo, barra de status do iPhone |
-| `--cor-marca-escura` | `#24104a` | progresso, anel, azulejos escuros |
+| `--cor-marca-escura` | `#24104a` | azulejos escuros |
 | `--cor-primaria` | `#2e1560` | botões, aba ativa (texto branco, contraste ~14) |
 | `--cor-fundo` | `#f6f3fb` | folha |
 | `--cor-superficie` | `#ebe5f5` | campos, seletores, cartão do gráfico |

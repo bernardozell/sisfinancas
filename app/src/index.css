@@ -2,7 +2,7 @@
    Para trocar a cor do app (roxo, verde…), edite SÓ este bloco: o resto do CSS usa estas variáveis. */
 :root {
   --cor-marca: #3a1c71; /* faixa do topo, cartão-resumo, barra de status do iPhone */
-  --cor-marca-escura: #24104a; /* preenchimento do progresso, azulejos escuros */
+  --cor-marca-escura: #24104a; /* azulejos escuros */
   --cor-sobre-marca: #ffffff;
   --cor-primaria: #2e1560; /* botões e aba ativa: texto branco com contraste 14 */
   --cor-primaria-ativa: #1d0c42;
@@ -170,7 +170,7 @@ h3 {
   text-decoration: none;
 }
 
-/* Métricas do topo (entradas × despesa total) e barra do saldo do mês. */
+/* Métricas do topo (entradas × despesa total) e, centralizado abaixo, o saldo do mês. */
 .metricas {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -210,45 +210,18 @@ h3 {
   opacity: 0.9;
 }
 
-.metricas strong {
+.metricas strong,
+.saldo strong {
   font-size: 1.45rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.progresso {
+.saldo {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  height: 34px;
-  border-radius: 999px;
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
-  font-size: 0.8rem;
-}
-
-.progresso-valor {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--cor-marca-escura);
-  color: var(--cor-sobre-marca);
-}
-
-.progresso-meta {
-  margin-left: auto;
-  padding-right: 14px;
-  font-style: italic;
-  font-weight: 500;
-}
-
-.mensagem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 0.9rem;
+  gap: 2px;
 }
 
 .secao {
@@ -346,11 +319,11 @@ h3 {
 }
 
 .anel-fundo {
-  stroke: rgb(255 255 255 / 0.9);
+  stroke: rgb(255 255 255 / 0.25);
 }
 
 .anel-valor {
-  stroke: var(--cor-marca-escura);
+  stroke: var(--cor-sobre-marca);
   stroke-linecap: round;
 }
 

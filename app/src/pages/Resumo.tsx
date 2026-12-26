@@ -30,9 +30,6 @@ export function Resumo() {
   const r = doMes && categorias && fixas ? resumirMes(doMes, categorias, fixas) : null
   const aClassificar = (pendentes ?? []).length
 
-  // Saldo do mês: entradas menos a despesa total. A barra mostra quanto das entradas ainda sobra.
-  const saldo = r ? r.entradas - r.total : 0
-  const pct = r && r.entradas > 0 ? Math.round((Math.max(saldo, 0) / r.entradas) * 100) : 0
   const [marcando, setMarcando] = useState(false)
 
   // "Marcar como paga": lança à mão o que falta da fixa, já classificado nela. A data é hoje,
@@ -83,16 +80,12 @@ export function Resumo() {
           <strong>{r ? `-${formatarReais(r.total)}` : '—'}</strong>
         </div>
       </div>
-      <div className="progresso" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Parte das entradas que sobra no mês">
-        <span className="progresso-valor" style={{ width: `${Math.max(pct, 14)}%` }}>
-          {pct}%
+      <div className="saldo">
+        <span className="metrica-rotulo">
+          <Wallet size={14} /> Saldo do mês
         </span>
-        <span className="progresso-meta">{r ? `Saldo ${formatarComSinal(saldo)}` : ''}</span>
+        <strong>{r ? formatarComSinal(r.entradas - r.total) : '—'}</strong>
       </div>
-      <p className="mensagem">
-        <Wallet size={16} />
-        {!r ? 'Saldo do mês' : r.entradas === 0 ? 'Lance suas entradas para ver o saldo do mês' : saldo < 0 ? 'Despesas acima das entradas do mês' : `Sobram ${pct}% das entradas do mês`}
-      </p>
     </>
   )
 
