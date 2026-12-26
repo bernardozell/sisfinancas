@@ -4,7 +4,7 @@ Layout baseado no kit do Figma *Finance Management Mobile App UI/UX Kit* (versã
 
 ## Estrutura de tela
 
-- **Faixa de cor no topo** (`.topo`): saudação e sino (Resumo) ou título e ação; métricas e barra de progresso no Resumo.
+- **Faixa de cor no topo** (`.topo`): saudação e sino (Resumo) ou título e ação; métricas e barra do saldo do mês no Resumo.
 - **Folha** (`.corpo`): sobe por cima da faixa com cantos de 44 px e concentra controles e listas.
 - **Cartão-resumo** (Resumo): anel de progresso (gastos classificados), despesa fixa e variável; toque abre a Análise.
 - **Seletor segmentado** em pílula (Para classificar | Do mês; Gasto | Entrada).

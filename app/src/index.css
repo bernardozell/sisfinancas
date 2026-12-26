@@ -170,7 +170,7 @@ h3 {
   text-decoration: none;
 }
 
-/* Métricas do topo (entradas × despesa total) e barra de progresso das fixas pagas. */
+/* Métricas do topo (entradas × despesa total) e barra do saldo do mês. */
 .metricas {
   display: grid;
   grid-template-columns: 1fr 1fr;

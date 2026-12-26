@@ -23,7 +23,7 @@ Um único espaço de dados, do desenvolvedor: `usuarios/{uid}/perfis/eu/...` (la
 1. **Importar:** o extrato **em OFX** (único formato aceito desde 2026-12-20; o `FITID` do banco identifica cada transação e evita duplicatas) chega pelo app (aba Importar) ou pelo MCP.
 2. A API descarta o que já foi importado (id estável: id do banco, ou data+valor+descrição+ordem), aplica as regras e grava.
 3. **Classificar** o que sobrou (aba Lançamentos → "Para classificar"; ou pelo Claude). Na aba "Do mês", marcadores **Todos | Entradas | Saídas** filtram a lista e mostram o total de cada tipo. Marcando "Lembrar", cria a regra e já aplica aos pendentes parecidos.
-4. **Resumo** do mês. Tocar numa despesa fixa ou numa categoria variável abre os lançamentos que a compõem (só saídas, da mais recente à mais antiga; a soma bate com o valor da linha); tocar num deles abre a reclassificação. Tocar em *Entradas*, no topo, lista as entradas do mês, da maior para a menor.
+4. **Resumo** do mês. Tocar numa despesa fixa ou numa categoria variável abre os lançamentos que a compõem (só saídas, da mais recente à mais antiga; a soma bate com o valor da linha); tocar num deles abre a reclassificação. Tocar em *Entradas*, no topo, lista as entradas do mês, da maior para a menor. A barra logo abaixo mostra o **saldo do mês** (entradas − despesa total, ou seja, fixas pelo valor previsto + variáveis classificadas; gastos sem classificar ainda não entram) e se preenche com a parte das entradas que sobra; saldo negativo deixa a barra em 0%.
 
 ## MCP (Claude)
 
